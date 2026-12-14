@@ -17,7 +17,8 @@ p{max-width:70ch}
 .scroll{overflow-x:auto}
 .top{position:sticky;top:0;z-index:5;display:flex;gap:16px;align-items:center;background:var(--asf);color:#fff;padding:0 max(5vw,16px)}
 .marca{font:800 22px "Barlow Condensed",sans-serif;color:#fff;text-decoration:none;white-space:nowrap;padding:14px 0}
-.top nav{display:flex;gap:4px}
+.top nav{display:flex;gap:4px;scrollbar-width:none}
+.top nav::-webkit-scrollbar{display:none}
 .top nav a{flex:none;color:#d7dbe0;text-decoration:none;padding:14px 10px;font-weight:500;border-bottom:3px solid transparent}
 .top nav a.on,.top nav a:hover{color:#fff;border-color:var(--red)}
 .hero{background:var(--asf);color:#f2f3f5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
