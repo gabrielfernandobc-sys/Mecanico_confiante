@@ -1,0 +1,342 @@
+{
+"versao": "1.0",
+"condicoes": {
+  "frio": "Com motor frio",
+  "quente": "Com motor quente",
+  "partida": "Na partida",
+  "lenta": "Em marcha lenta",
+  "acel": "Ao acelerar / subir ladeira",
+  "vel": "Em velocidade de estrada",
+  "freio": "Ao frear",
+  "curva": "Em curvas e manobras",
+  "buraco": "Em buracos e lombadas",
+  "chuva": "Com chuva ou umidade",
+  "ac": "Com ar-condicionado ligado",
+  "parado": "Depois de dias parado"
+},
+"sistemas": ["Motor", "Ignição e injeção", "Arrefecimento", "Elétrica", "Freios", "Suspensão e direção", "Transmissão", "Emissões e combustível", "Ar-condicionado", "Segurança"],
+"sintomas": [
+{"id":"motor-falhando","sis":"Ignição e injeção","tipo":"Comportamento","t":"Motor falhando ou trepidando","luz":"injecao","k":"falha, engasga, trepidando, perdendo força, luz da injeção piscando, misfire, P0300",
+ "c":[
+  {"n":"Vela de ignição gasta ou com folga errada","p":55,"q":["acel","frio"],"t":["Retire as velas e compare o eletrodo com uma nova: ponta arredondada, crosta ou folga acima da especificação indicam troca.","Velas de cores diferentes entre cilindros apontam onde está o problema (preta e úmida: rico ou sem faísca; branca: pobre ou superaquecida)."],"pc":"Velas"},
+  {"n":"Bobina ou cabo de vela com fuga","p":50,"q":["acel","chuva"],"t":["Com scanner, veja o contador de falhas por cilindro e troque a bobina de posição: se a falha mudar de cilindro, a bobina é a culpada.","No escuro, com o motor ligado, procure faíscas escapando pelos cabos; borrifar água ajuda a revelar a fuga."],"pc":"Bobina, cabos"},
+  {"n":"Bico injetor sujo ou travado","p":35,"q":["lenta","frio"],"t":["Meça a resistência do bico (em geral de 11 a 16 Ω nos bicos de alta impedância) e compare entre os cilindros.","Faça teste de vazão e estanqueidade em bancada ou limpeza por ultrassom."],"pc":"Bicos injetores"},
+  {"n":"Combustível adulterado ou com água","p":30,"q":["acel","partida"],"t":["Colete combustível do tanque em frasco transparente: gasolina com fase separada ou turva indica água ou excesso de etanol.","Teste da proveta para teor de etanol na gasolina (o limite legal muda por resolução da ANP; confira o atual)."],"pc":"Combustível, filtro"},
+  {"n":"Entrada falsa de ar","p":25,"q":["lenta"],"t":["Com motor em lenta, borrife limpa-contato nas mangueiras e juntas do coletor: se a rotação mudar, achou o vazamento.","Veja o ajuste de combustível (fuel trim) no scanner: valores longos acima de +10% em lenta sugerem ar falso."],"pc":"Mangueiras, junta do coletor"},
+  {"n":"Compressão baixa no cilindro","p":15,"q":["frio","partida"],"t":["Teste de compressão em todos os cilindros, motor quente e borboleta aberta; diferença acima de 10 a 15% entre eles é sinal de problema.","Se um cilindro estiver baixo, pingue um pouco de óleo e repita: se subir, são anéis; se não subir, são válvulas ou junta."],"pc":"Válvulas, anéis, junta"}
+ ],
+ "a":"Falha de combustão é o motor perdendo uma ou mais explosões. A ECU percebe pela variação de rotação no sensor de rotação. Luz da injeção piscando significa falha forte: o combustível não queimado pode derreter o catalisador, então oriente o cliente a não rodar.",
+ "s":"Luz da injeção piscando: evite rodar com o carro para não danificar o catalisador."},
+
+{"id":"marcha-lenta","sis":"Ignição e injeção","tipo":"Comportamento","t":"Marcha lenta irregular ou motor morrendo","luz":"injecao","k":"lenta oscilando, rotação sobe e desce, morre ao parar, morre ao ligar o ar, P0505, P0506, P0507",
+ "c":[
+  {"n":"Corpo de borboleta sujo","p":60,"q":["lenta","ac"],"t":["Inspecione a borboleta: borra preta na borda e no corpo atrapalha a passagem de ar em lenta.","Limpe com produto próprio e faça o reaprendizado da lenta conforme o procedimento do fabricante (alguns exigem scanner)."],"pc":"Corpo de borboleta (TBI)"},
+  {"n":"Atuador de marcha lenta (motor de passo) com defeito","p":35,"q":["lenta","frio"],"t":["Em carros com cabo de acelerador, verifique o motor de passo: com o scanner, comande os passos e observe a rotação.","Meça as bobinas do atuador e compare com a especificação."],"pc":"Motor de passo"},
+  {"n":"Entrada falsa de ar ou mangueira de vácuo solta","p":40,"q":["lenta"],"t":["Procure mangueiras rachadas, especialmente a do servo-freio e a do respiro do cárter (PCV).","Teste de fumaça no coletor de admissão revela vazamentos invisíveis."],"pc":"Mangueiras de vácuo"},
+  {"n":"Sensor de temperatura do motor dando leitura errada","p":25,"q":["frio","quente"],"t":["Compare no scanner a temperatura lida com um termômetro infravermelho no cabeçote.","Com motor frio, a leitura deve ser parecida com a temperatura ambiente."],"pc":"Sensor de temperatura (ECT)"},
+  {"n":"Sensor MAP ou medidor de massa de ar com leitura falsa","p":25,"q":["lenta","acel"],"t":["Com motor desligado e chave ligada, o MAP deve indicar pressão atmosférica (perto de 100 kPa ao nível do mar).","Em lenta, motor bom fica tipicamente entre 25 e 40 kPa; valor alto e instável indica vácuo ruim ou sensor."],"pc":"Sensor MAP / MAF"},
+  {"n":"Compressor do ar pesando sem compensação da ECU","p":15,"q":["ac"],"t":["Confirme se a lenta sobe ao ligar o ar; se não subir, verifique o sinal do pressostato e do compressor para a ECU."],"pc":"Pressostato, chicote"}
+ ],
+ "a":"Em marcha lenta a ECU controla quanto ar entra por um atuador (motor de passo) ou pela própria borboleta motorizada. Qualquer ar que entra sem passar pelo sensor, ou sujeira que bloqueia a passagem, desequilibra esse controle."},
+
+{"id":"partida-frio","sis":"Ignição e injeção","tipo":"Partida","t":"Partida difícil com motor frio (flex)","k":"não pega de manhã, partida a frio, tanquinho, etanol, frio, flex start",
+ "c":[
+  {"n":"Reservatório de partida a frio vazio ou sistema com defeito","p":55,"q":["frio","partida"],"t":["Verifique se há gasolina no reservatório auxiliar e se a bomba dele funciona ao dar partida.","Inspecione mangueiras ressecadas e a válvula do sistema; procure vazamento e cheiro de gasolina no cofre."],"pc":"Bomba e reservatório de partida a frio"},
+  {"n":"Aquecedor dos bicos (sistemas sem tanquinho) com falha","p":30,"q":["frio","partida"],"t":["Em sistemas com bicos aquecidos, leia códigos de falha do módulo de aquecimento e meça a alimentação do aquecedor."],"pc":"Módulo e aquecedores de bico"},
+  {"n":"Velas ou bobina fracas","p":35,"q":["frio","partida","chuva"],"t":["Etanol exige faísca forte no frio. Troque velas gastas e teste a bobina."],"pc":"Velas, bobina"},
+  {"n":"Bateria fraca ou motor de arranque lento","p":30,"q":["frio","partida"],"t":["Meça a tensão durante a partida: abaixo de 9,6 V indica bateria fraca ou cabo ruim.","Teste a bateria com testador de carga, não apenas com voltímetro."],"pc":"Bateria, motor de arranque"},
+  {"n":"Sensor de temperatura do motor errado","p":20,"q":["frio"],"t":["Se o sensor informa motor quente estando frio, a ECU não enriquece a mistura. Compare a leitura no scanner com a temperatura ambiente."],"pc":"Sensor ECT"}
+ ],
+ "a":"O etanol evapora mal no frio, então o motor precisa de ajuda para pegar: gasolina do tanquinho nos flex mais antigos ou bicos aquecidos nos mais novos. Abaixo de uns 15 °C, um carro só com etanol depende totalmente desse sistema."},
+
+{"id":"nao-gira","sis":"Elétrica","tipo":"Partida","t":"Motor não gira ao dar partida","k":"não liga, só clique, tec tec, painel apaga, bateria arriada, motor de arranque",
+ "c":[
+  {"n":"Bateria descarregada ou no fim da vida","p":65,"q":["frio","partida","parado"],"t":["Meça a tensão em repouso: 12,6 V é carga cheia; abaixo de 12,2 V já está baixa.","Faça teste de carga ou de condutância: bateria com tensão boa pode cair abaixo de 9,6 V na partida."],"pc":"Bateria"},
+  {"n":"Terminais oxidados ou cabo massa ruim","p":40,"q":["partida","chuva"],"t":["Meça a queda de tensão durante a partida entre o polo da bateria e o motor de arranque: mais de 0,5 V indica mau contato.","Limpe os terminais e reaperte o cabo massa no bloco e na carroceria."],"pc":"Terminais, cabo massa"},
+  {"n":"Motor de arranque com defeito (solenoide ou escovas)","p":35,"q":["partida","quente"],"t":["Se ouve um clique forte e a bateria está boa, meça a tensão no terminal do solenoide ao girar a chave.","Uma batida leve no arranque que faz o carro pegar aponta para escovas ou contato do automático gastos."],"pc":"Motor de arranque"},
+  {"n":"Interruptor de embreagem, posição P/N ou relé de partida","p":20,"q":["partida"],"t":["Em carros com sensor no pedal de embreagem ou na alavanca, confira se o interruptor fecha.","Teste o relé de partida e o fusível da linha de partida."],"pc":"Relé, interruptores"},
+  {"n":"Motor travado (calço hidráulico ou quebra)","p":5,"q":["chuva","parado"],"t":["Com a bateria boa e o arranque saudável, tente girar o motor pela polia com chave. Se não gira, não force: pode ser água no cilindro após alagamento."],"pc":"Motor"}
+ ],
+ "a":"Se o motor não gira, o problema está quase sempre no circuito de partida: bateria, cabos, relé e motor de arranque. Medir a tensão durante a partida separa bateria fraca de mau contato.",
+ "s":"Carro que passou por alagamento: não insista na partida. Retire as velas e verifique água nos cilindros."},
+
+{"id":"gira-nao-pega","sis":"Ignição e injeção","tipo":"Partida","t":"Motor gira mas não pega","k":"gira e não liga, não pega, sem combustível, bomba não arma, imobilizador, correia dentada",
+ "c":[
+  {"n":"Bomba de combustível ou relé sem funcionar","p":50,"q":["partida","quente"],"t":["Ao ligar a chave, escute a bomba armar por 2 a 3 segundos.","Meça a pressão na linha com manômetro (em geral de 3 a 4 bar em injeção multiponto; confira o valor do modelo)."],"pc":"Bomba, relé, filtro"},
+  {"n":"Sensor de rotação (sinal de PMS) com falha","p":40,"q":["quente","partida"],"t":["Sem sinal de rotação, a ECU não comanda faísca nem bicos. Veja no scanner se aparece rotação durante a partida.","Meça a resistência do sensor indutivo e a folga até a roda fônica."],"pc":"Sensor de rotação (CKP)"},
+  {"n":"Imobilizador bloqueando a partida","p":30,"q":["partida"],"t":["Observe a luz do imobilizador no painel. Tente a chave reserva.","Leia os códigos de falha do módulo do imobilizador com scanner."],"pc":"Chave, antena, módulo"},
+  {"n":"Correia dentada rompida ou fora de ponto","p":25,"q":["partida"],"t":["Abra a tampa da distribuição e veja se o comando gira junto com o virabrequim.","Partida com som 'leve' e rápido demais é sinal clássico de correia rompida."],"pc":"Correia dentada"},
+  {"n":"Motor afogado","p":15,"q":["frio","partida"],"t":["Velas molhadas de combustível. Retire, seque e dê partida com o acelerador no fundo (modo de desafogar na maioria das ECUs)."],"pc":"Velas"},
+  {"n":"Sem faísca (bobina ou fusível da ignição)","p":25,"q":["partida","chuva"],"t":["Use um centelhador ou caneta de faísca em cada bobina durante a partida.","Confira os fusíveis da ignição e da ECU."],"pc":"Bobina, fusíveis"}
+ ],
+ "a":"Para o motor funcionar são necessários ar, combustível, faísca no momento certo e compressão. Teste nessa ordem e com instrumento: pressão de combustível, faísca e sinal de rotação resolvem a maioria dos casos.",
+ "s":"Em motores de interferência, correia dentada rompida pode entortar válvulas. Não insista na partida."},
+
+{"id":"superaquecimento","sis":"Arrefecimento","tipo":"Luz no painel","t":"Motor esquentando ou ponteiro subindo","luz":"temperatura","k":"esquentando, ferveu, ponteiro alto, ventoinha não liga, perdendo água, superaquecimento, P0217",
+ "c":[
+  {"n":"Nível baixo por vazamento","p":55,"q":["quente","vel"],"t":["Com o motor frio, confira o nível no reservatório e procure manchas sob o carro e marcas brancas ou rosadas em mangueiras e no radiador.","Faça teste de pressão no sistema com a bomba de teste (pressão da tampa do reservatório)."],"pc":"Mangueiras, radiador, reservatório"},
+  {"n":"Eletroventilador não liga","p":45,"q":["lenta","quente","ac"],"t":["Com o motor quente parado, a ventoinha deve ligar. Se não liga, teste fusível, relé, sensor ou interruptor térmico e o próprio motor da ventoinha aplicando 12 V direto.","Liga o ar: na maioria dos carros a ventoinha deve ligar junto."],"pc":"Ventoinha, relé, sensor"},
+  {"n":"Válvula termostática travada fechada","p":40,"q":["quente","vel"],"t":["Com o motor aquecendo, a mangueira superior do radiador deve esquentar de repente quando a válvula abre. Se o motor ferve e a mangueira continua fria, a válvula não abriu.","Teste em bancada com água quente e termômetro."],"pc":"Válvula termostática"},
+  {"n":"Bomba d'água com rotor gasto ou vazando","p":30,"q":["vel","acel"],"t":["Procure vazamento pelo furo de alívio da bomba e folga no eixo.","Em muitos motores a bomba é tocada pela correia dentada: troque as duas juntas."],"pc":"Bomba d'água"},
+  {"n":"Radiador entupido por dentro ou por fora","p":25,"q":["vel","ac"],"t":["Meça a temperatura do radiador com infravermelho: áreas frias indicam colmeias entupidas.","Limpe as aletas por fora; sujeira e insetos atrapalham a troca de calor."],"pc":"Radiador"},
+  {"n":"Junta do cabeçote queimada","p":15,"q":["quente","acel"],"t":["Bolhas constantes no reservatório com o motor funcionando, ou óleo com aspecto de café com leite.","Teste de CO₂ no líquido de arrefecimento (teste de bloco com reagente) confirma gases da combustão."],"pc":"Junta do cabeçote"}
+ ],
+ "a":"O sistema de arrefecimento trabalha pressurizado para o líquido ferver acima de 100 °C. A válvula termostática controla quanto líquido passa pelo radiador; a ventoinha resolve quando o carro está parado. Use o aditivo indicado pelo fabricante, na proporção certa.",
+ "s":"Nunca abra a tampa do reservatório com o motor quente: o líquido pressurizado pode causar queimaduras graves."},
+
+{"id":"luz-oleo","sis":"Motor","tipo":"Luz no painel","t":"Luz de óleo acende","luz":"oleo","k":"luz do óleo, pressão de óleo, acende na lenta, acende em curva, almotolia",
+ "c":[
+  {"n":"Nível de óleo baixo","p":55,"q":["curva","freio","quente"],"t":["Confira a vareta com o carro no plano. Se acende só em curvas ou freadas, o óleo está faltando e o pescador está ficando descoberto.","Procure vazamentos e consumo de óleo (fumaça azul)."],"pc":"Óleo, juntas, retentores"},
+  {"n":"Interruptor de pressão de óleo com defeito","p":35,"q":["lenta","quente"],"t":["Instale um manômetro mecânico no lugar do interruptor e compare com a especificação do motor.","Se a pressão real está boa, troque o interruptor e verifique o chicote."],"pc":"Interruptor de pressão"},
+  {"n":"Óleo errado, velho ou diluído com combustível","p":30,"q":["quente","lenta"],"t":["Óleo muito fino ou com cheiro de combustível perde pressão quando quente. Confira a especificação no manual (viscosidade e norma).","Em uso urbano e trajetos curtos, o óleo dilui mais: oriente troca no prazo de uso severo."],"pc":"Óleo e filtro"},
+  {"n":"Pescador da bomba entupido por borra","p":20,"q":["quente","lenta"],"t":["Retire o cárter e inspecione a tela do pescador. Borra indica trocas atrasadas ou óleo inadequado."],"pc":"Pescador, cárter"},
+  {"n":"Bomba de óleo ou bronzinas gastas","p":15,"q":["quente","lenta"],"t":["Com manômetro, pressão baixa em lenta e com motor quente, mesmo com óleo novo e correto, indica desgaste interno.","Batida metálica que aumenta com a rotação acompanha bronzina gasta."],"pc":"Bomba de óleo, bronzinas"}
+ ],
+ "a":"A luz de óleo indica pressão, não nível. Quando acende com o motor funcionando, a lubrificação já está comprometida. Medir com manômetro é o único jeito de separar falha de sensor de falha real.",
+ "s":"Luz de óleo acesa com motor funcionando: desligue o motor o quanto antes para evitar fundir."},
+
+{"id":"bateria-carga","sis":"Elétrica","tipo":"Luz no painel","t":"Luz da bateria acesa ou bateria descarregando","luz":"bateria","k":"luz da bateria, alternador, não carrega, descarrega de noite, consumo parasita, P0562",
+ "c":[
+  {"n":"Alternador não carrega (regulador, escovas ou diodos)","p":55,"q":["lenta","ac"],"t":["Com o motor ligado, meça a tensão na bateria: o normal é entre 13,5 e 14,5 V (alguns carros com gestão inteligente variam mais).","Ligue faróis, ar e desembaçador: a tensão não deve cair abaixo de uns 13 V.","Meça o ripple AC na saída: acima de uns 0,5 V AC indica diodo ruim."],"pc":"Alternador"},
+  {"n":"Correia de acessórios frouxa ou patinando","p":35,"q":["chuva","partida","ac"],"t":["Inspecione rachaduras e brilho na correia, e se o tensionador mantém a tensão.","Chiado na partida ou em dia úmido acompanha correia patinando."],"pc":"Correia, tensionador"},
+  {"n":"Consumo parasita com o carro desligado","p":30,"q":["parado"],"t":["Com o carro dormindo (aguarde os módulos desligarem, até uns 30 minutos), meça a corrente em série com o polo negativo. Acima de uns 50 mA é suspeito.","Tire fusíveis um a um para achar o circuito: alarmes e som instalados depois são suspeitos comuns."],"pc":"Acessórios, módulos"},
+  {"n":"Bateria no fim da vida","p":40,"q":["frio","parado"],"t":["Bateria com mais de 3 a 4 anos merece teste de carga. Bateria ruim pode até fazer o alternador parecer com defeito."],"pc":"Bateria"},
+  {"n":"Cabo ou conector do alternador oxidado","p":15,"q":["chuva"],"t":["Meça a queda de tensão entre a saída do alternador e o positivo da bateria sob carga: deve ser menor que 0,3 V."],"pc":"Cabos, conectores"}
+ ],
+ "a":"A luz da bateria acende quando o alternador não está gerando tensão suficiente. Com o motor ligado, a bateria deve receber entre 13,5 e 14,5 V. Ver tensão abaixo disso é falta de carga; acima de 15 V é regulador com defeito, que estraga a bateria."},
+
+{"id":"luz-injecao","sis":"Emissões e combustível","tipo":"Luz no painel","t":"Luz da injeção acesa fixa","luz":"injecao","k":"check engine, luz do motor, luz amarela, injeção eletrônica, código de falha, scanner",
+ "c":[
+  {"n":"Sonda lambda com leitura lenta ou sem sinal","p":45,"q":["frio","vel"],"t":["No scanner, a sonda antes do catalisador deve oscilar entre uns 0,1 e 0,9 V com motor quente em lenta acelerada.","Sonda lenta ou travada pede verificação de aquecedor e da própria sonda."],"pc":"Sonda lambda"},
+  {"n":"Sistema de vapores (canister) ou tampa do tanque","p":30,"q":["parado"],"t":["Confira se a tampa do tanque veda. Teste a válvula de purga do canister: com motor desligado, não deve passar ar."],"pc":"Canister, tampa"},
+  {"n":"Sensor MAP, temperatura ou borboleta fora da faixa","p":35,"q":["frio","lenta"],"t":["Leia o código e os dados ao vivo: compare valores com o esperado para a condição (motor frio, quente, lenta)."],"pc":"Sensores"},
+  {"n":"Catalisador com baixa eficiência","p":25,"q":["vel","acel"],"t":["Compare as sondas antes e depois do catalisador: a de depois deve ficar estável. Se oscila igual à de antes, o catalisador perdeu eficiência."],"pc":"Catalisador"},
+  {"n":"Falha de ignição leve","p":30,"q":["acel","frio"],"t":["Veja o contador de falhas por cilindro no scanner e siga o diagnóstico de motor falhando."],"pc":"Velas, bobinas"}
+ ],
+ "a":"A luz fixa avisa que a ECU registrou um código de falha. O primeiro passo é sempre ler o código com scanner. Use a busca por código abaixo para entender o que ele significa. Apagar o código sem resolver só esconde o problema."},
+
+{"id":"freio-ruido","sis":"Freios","tipo":"Barulho","t":"Chiado ou rangido ao frear","k":"freio chiando, apito, rangido, ferro com ferro, pastilha, disco",
+ "c":[
+  {"n":"Pastilha no fim (avisador sonoro)","p":55,"q":["freio"],"t":["Meça a espessura do material: abaixo de uns 3 mm é hora de trocar. Muitas pastilhas têm uma lingueta metálica que apita para avisar."],"pc":"Pastilhas"},
+  {"n":"Pastilha metal com disco (ferro com ferro)","p":30,"q":["freio"],"t":["Ruído áspero e grave. Disco com sulcos fundos: meça a espessura e compare com a mínima gravada no disco."],"pc":"Pastilhas e discos"},
+  {"n":"Pastilha vitrificada ou de baixa qualidade","p":30,"q":["freio","frio"],"t":["Superfície espelhada na pastilha. Troque e faça o assentamento (série de frenagens moderadas)."],"pc":"Pastilhas"},
+  {"n":"Falta de lubrificação nos pinos e calços antirruído","p":30,"q":["freio","curva"],"t":["Verifique os pinos-guia da pinça: devem deslizar livres com graxa própria. Recoloque as molas e os calços antirruído."],"pc":"Pinos, kit de molas"},
+  {"n":"Disco com borda ou ferrugem","p":20,"q":["parado","chuva"],"t":["Rangido que some depois das primeiras frenagens é ferrugem superficial, comum depois de chuva ou carro parado."],"pc":"Discos"}
+ ],
+ "a":"O ruído ao frear vem da vibração entre pastilha, disco e pinça. Ruído agudo costuma ser vibração ou avisador; ruído áspero e grave quase sempre é metal tocando metal."},
+
+{"id":"freio-pedal","sis":"Freios","tipo":"Comportamento","t":"Pedal de freio baixo, esponjoso ou carro puxando ao frear","luz":"freio","k":"pedal baixo, pedal mole, freio esponjoso, puxa ao frear, pedal vai ao fundo, fluido de freio, luz do freio",
+ "c":[
+  {"n":"Ar no sistema ou fluido velho com umidade","p":45,"q":["freio","quente"],"t":["Teste o fluido com caneta ou aparelho de umidade: acima de uns 3% de água, troque.","Sangre o sistema na ordem indicada pelo fabricante; carros com ABS podem exigir scanner."],"pc":"Fluido de freio"},
+  {"n":"Vazamento em flexível, cilindro de roda ou pinça","p":35,"q":["freio"],"t":["Procure umidade nas rodas, nos flexíveis e no cilindro mestre. Nível baixo no reservatório sem desgaste de pastilha indica vazamento."],"pc":"Flexíveis, cilindros"},
+  {"n":"Pinça travada (carro puxa para o lado contrário)","p":40,"q":["freio"],"t":["Depois de rodar, compare a temperatura das rodas: a que está mais quente tem pinça travada. Verifique pistão e pinos."],"pc":"Pinça"},
+  {"n":"Cilindro mestre com vazamento interno","p":20,"q":["freio","lenta"],"t":["Pedal que desce devagar mantendo pressão parado no semáforo, sem vazamento externo, aponta para o cilindro mestre."],"pc":"Cilindro mestre"},
+  {"n":"Pastilha ou lona contaminada com óleo ou fluido","p":15,"q":["freio"],"t":["Inspecione as lonas traseiras: vazamento do cilindro de roda contamina e faz o carro puxar ou travar uma roda."],"pc":"Lonas, pastilhas"},
+  {"n":"Lonas traseiras desreguladas","p":25,"q":["freio"],"t":["Em tambor, pedal alto depois de puxar o freio de mão algumas vezes indica regulagem automática travada."],"pc":"Tambor, regulador"}
+ ],
+ "a":"O fluido de freio absorve água do ar com o tempo, o que baixa o ponto de ebulição e deixa o pedal esponjoso depois de uso intenso. A troca periódica, geralmente a cada 2 anos, é preventiva.",
+ "s":"Pedal que vai ao fundo ou luz vermelha do freio acesa: o carro não deve rodar até o reparo."},
+
+{"id":"suspensao-batida","sis":"Suspensão e direção","tipo":"Barulho","t":"Batida na suspensão em buracos","k":"barulho na suspensão, toc toc, batida seca, bieleta, bucha, amortecedor, lombada",
+ "c":[
+  {"n":"Bieleta da barra estabilizadora","p":55,"q":["buraco","curva"],"t":["Com o carro no chão, balance a barra e veja se as articulações da bieleta têm folga. Barulho em piso irregular em baixa velocidade é o sintoma clássico."],"pc":"Bieleta"},
+  {"n":"Bucha da bandeja gasta","p":40,"q":["buraco","freio"],"t":["Com alavanca, force a bandeja e observe movimento da bucha. Batida ao frear e ao arrancar é comum."],"pc":"Bandeja, buchas"},
+  {"n":"Coxim, batente ou rolamento do amortecedor","p":40,"q":["buraco","curva"],"t":["Com a mão no topo da torre, peça para alguém balançar o carro: estalo ou folga indica coxim. Barulho ao esterçar parado aponta para o rolamento do coxim."],"pc":"Kit do amortecedor"},
+  {"n":"Amortecedor sem carga","p":35,"q":["buraco","vel"],"t":["Teste do balanço: empurre o canto do carro. Deve voltar e parar em no máximo uma oscilação. Procure vazamento de óleo no corpo do amortecedor."],"pc":"Amortecedores"},
+  {"n":"Pivô ou terminal de direção com folga","p":30,"q":["buraco","curva"],"t":["Com o carro suspenso, mexa a roda nas posições 12/6 horas (pivô e rolamento) e 3/9 horas (terminal de direção)."],"pc":"Pivô, terminal"},
+  {"n":"Buchas da barra estabilizadora","p":25,"q":["buraco","frio"],"t":["Rangido em lombadas que piora no frio. Verifique as buchas da barra no agregado."],"pc":"Buchas da barra"}
+ ],
+ "a":"O barulho muda com o tipo de peça: batida seca e repetida em piso irregular é geralmente bieleta; batida pesada em buraco grande é amortecedor ou batente; estalo ao esterçar é coxim. Sempre inspecione com o carro no elevador e com alavanca."},
+
+{"id":"estalo-curva","sis":"Transmissão","tipo":"Barulho","t":"Estalo em curva ao acelerar","k":"tec tec em curva, estalando ao virar, homocinética, coifa rasgada, trepidação ao acelerar",
+ "c":[
+  {"n":"Junta homocinética externa gasta","p":70,"q":["curva","acel"],"t":["Em local aberto, esterce todo e acelere devagar em círculo: estalo rítmico do lado de fora da curva confirma.","Inspecione as coifas: rasgadas deixam sair a graxa e entrar areia."],"pc":"Junta homocinética, coifa"},
+  {"n":"Junta homocinética interna (tulipa)","p":25,"q":["acel","vel"],"t":["Vibração ao acelerar que some ao tirar o pé, em linha reta, aponta para a junta interna."],"pc":"Tulipa, trizeta"},
+  {"n":"Coxim do motor ou câmbio","p":20,"q":["acel","partida"],"t":["Com freio de mão e pé no freio, engate e solte a embreagem com cuidado observando o balanço do motor. Pancada ao engatar e soltar indica coxim."],"pc":"Coxins"},
+  {"n":"Terminal ou caixa de direção","p":15,"q":["curva"],"t":["Estalo ao esterçar parado, sem acelerar, aponta para direção e não para a homocinética."],"pc":"Terminais, caixa"}
+ ],
+ "a":"A junta homocinética transmite força para a roda mesmo esterçada. Quando a coifa rasga, a graxa sai e a junta se desgasta rápido. Trocar a coifa logo que rasga economiza a junta."},
+
+{"id":"ronco-velocidade","sis":"Suspensão e direção","tipo":"Barulho","t":"Ronco que aumenta com a velocidade","k":"zumbido, ronco, rolamento de roda, barulho de avião, pneu serrilhado",
+ "c":[
+  {"n":"Rolamento de roda gasto","p":55,"q":["vel","curva"],"t":["Em velocidade, faça curvas leves para um lado e para o outro: o ronco muda quando o peso sai do rolamento ruim. Curva para a esquerda carrega as rodas da direita.","Com o carro suspenso, gire a roda à mão e sinta aspereza; verifique folga."],"pc":"Rolamento / cubo"},
+  {"n":"Pneu com desgaste irregular (serrilhado)","p":45,"q":["vel"],"t":["Passe a mão no pneu nos dois sentidos: degraus nos blocos indicam serrilhado, que causa ronco parecido com o de rolamento.","Rodízio de pneus ajuda a confirmar: o barulho muda de lugar com o pneu."],"pc":"Pneus, alinhamento"},
+  {"n":"Rolamento do câmbio ou diferencial","p":20,"q":["vel","acel"],"t":["Ruído que muda com a marcha engatada ou com acelerar e desacelerar, mas não com curvas, aponta para o câmbio."],"pc":"Câmbio"}
+ ],
+ "a":"Ruídos de rolamento e de pneu se confundem. A pista é o comportamento: rolamento muda com a carga lateral nas curvas; pneu muda com o tipo de asfalto e com o rodízio."},
+
+{"id":"vibracao-volante","sis":"Suspensão e direção","tipo":"Comportamento","t":"Vibração no volante","k":"volante tremendo, trepida a 80, balanceamento, roda empenada, pneu com bolha",
+ "c":[
+  {"n":"Rodas desbalanceadas","p":60,"q":["vel"],"t":["Vibração que aparece numa faixa de velocidade (geralmente 80 a 110 km/h) e some depois é típica de balanceamento.","Verifique se caiu algum contrapeso."],"pc":"Balanceamento"},
+  {"n":"Pneu deformado ou com bolha","p":35,"q":["vel","buraco"],"t":["Gire a roda suspensa e observe a banda de rodagem e a lateral. Bolha é dano interno: o pneu deve ser trocado."],"pc":"Pneu"},
+  {"n":"Disco de freio empenado","p":35,"q":["freio"],"t":["Vibração só ao frear. Meça o empeno (batimento) com relógio comparador. Discos finos demais devem ser trocados, não retificados."],"pc":"Discos"},
+  {"n":"Roda empenada","p":25,"q":["vel","buraco"],"t":["Na balanceadora, observe o batimento lateral e radial do aro sem o pneu, se possível."],"pc":"Roda"},
+  {"n":"Folga em terminal, pivô ou bucha","p":20,"q":["buraco","freio"],"t":["Inspecione folgas com o carro suspenso. Folgas amplificam pequenas vibrações."],"pc":"Suspensão"}
+ ],
+ "a":"Vibração que depende da velocidade vem das rodas e pneus. Vibração que depende da rotação do motor vem do motor ou dos coxins. Vibração só ao frear vem dos discos."},
+
+{"id":"puxando","sis":"Suspensão e direção","tipo":"Comportamento","t":"Carro puxando para um lado","k":"puxa para a direita, puxa para a esquerda, volante torto, alinhamento, pneu",
+ "c":[
+  {"n":"Calibragem diferente entre os lados","p":50,"q":["vel"],"t":["Calibre todos os pneus a frio, conforme a etiqueta na porta ou no manual."],"pc":"Pneus"},
+  {"n":"Alinhamento fora (cambagem ou convergência)","p":45,"q":["vel","buraco"],"t":["Faça leitura de alinhamento. Desgaste numa borda só do pneu confirma."],"pc":"Alinhamento"},
+  {"n":"Pneu com conicidade","p":25,"q":["vel"],"t":["Troque os pneus dianteiros de lado: se o carro passar a puxar para o outro lado, o culpado é o pneu."],"pc":"Pneus"},
+  {"n":"Pinça de freio travada","p":25,"q":["freio"],"t":["Roda mais quente que as outras depois de rodar, e cheiro de freio."],"pc":"Pinça"},
+  {"n":"Bucha ou componente torto depois de batida","p":20,"q":["buraco","freio"],"t":["Meça as cotas de suspensão e procure bandeja ou manga empenada, especialmente se o alinhamento não acerta."],"pc":"Bandeja, manga"}
+ ],
+ "a":"Comece pelo simples: calibragem e inspeção dos pneus antes de alinhar. Alinhar com bucha gasta ou pneu ruim não resolve."},
+
+{"id":"embreagem","sis":"Transmissão","tipo":"Comportamento","t":"Embreagem patinando, trepidando ou pedal duro","k":"embreagem patinando, sobe giro e não anda, pedal alto, trepida ao sair, pedal duro, rolamento de embreagem",
+ "c":[
+  {"n":"Disco de embreagem gasto","p":60,"q":["acel"],"t":["Teste: em 3ª ou 4ª marcha, a uns 40 km/h, acelere tudo. Se a rotação sobe sem a velocidade acompanhar, está patinando.","Pedal que só pega bem no alto também indica disco no fim."],"pc":"Kit de embreagem"},
+  {"n":"Óleo contaminando o disco (retentor vazando)","p":25,"q":["acel","partida"],"t":["Procure óleo pela janela de inspeção da caixa. Retentor traseiro do virabrequim ou do câmbio vazando contamina o disco."],"pc":"Retentores, kit"},
+  {"n":"Platô com molas fracas ou trepidação por empeno","p":30,"q":["partida"],"t":["Trepidação ao sair com o carro, mesmo dosando o pedal. Verifique também os coxins."],"pc":"Platô, volante"},
+  {"n":"Cabo ou sistema hidráulico com defeito","p":30,"q":["partida"],"t":["Pedal duro: verifique o cabo (desfiado ou travando). Em hidráulica, procure vazamento no atuador e sangre o sistema."],"pc":"Cabo, atuador, cilindros"},
+  {"n":"Rolamento de embreagem","p":25,"q":["lenta"],"t":["Ruído que aparece ao pisar no pedal é do rolamento. Se aparece com o pedal solto e some ao pisar, é rolamento do câmbio."],"pc":"Rolamento"}
+ ],
+ "a":"A embreagem funciona por atrito entre disco, platô e volante. Andar com o pé apoiado no pedal e segurar o carro em subida com a embreagem são os maiores causadores de desgaste precoce."},
+
+{"id":"marchas","sis":"Transmissão","tipo":"Comportamento","t":"Marchas arranhando ou difíceis de engatar","k":"arranha marcha, não entra marcha, ré arranhando, câmbio duro, trambulador, sincronizado",
+ "c":[
+  {"n":"Embreagem não desacopla totalmente","p":45,"q":["partida","lenta"],"t":["Com o motor ligado e o pedal no fundo, espere alguns segundos e engate a ré. Se arranha, a embreagem não está desacoplando: regule o cabo ou sangre o sistema hidráulico."],"pc":"Embreagem, regulagem"},
+  {"n":"Cabos ou trambulador com folga","p":35,"q":["partida"],"t":["Observe folgas nas articulações dos cabos e nas buchas do trambulador. Alavanca com folga excessiva no ponto morto é sinal."],"pc":"Cabos, trambulador"},
+  {"n":"Anel sincronizador gasto","p":30,"q":["acel","frio"],"t":["Arranha numa marcha só, em trocas rápidas, mesmo com a embreagem boa: sincronizador daquela marcha."],"pc":"Sincronizadores"},
+  {"n":"Óleo do câmbio errado ou baixo","p":25,"q":["frio"],"t":["Confira nível e especificação. Câmbio duro com motor frio que melhora depois de rodar pode ser óleo."],"pc":"Óleo do câmbio"}
+ ],
+ "a":"Antes de abrir o câmbio, descarte a embreagem e o mecanismo externo de engate. Muitos casos de marcha arranhando são regulagem."},
+
+{"id":"fumaca","sis":"Motor","tipo":"Fumaça e cheiro","t":"Fumaça no escapamento (azul, branca ou preta)","k":"fumaça azul, fumaça branca, fumaça preta, queimando óleo, consumo de óleo, cheiro doce",
+ "c":[
+  {"n":"Fumaça azul: anéis ou retentores de válvula","p":45,"q":["partida","acel"],"t":["Fumaça azul ao dar partida depois de parado: retentores de válvula. Fumaça azul ao acelerar forte e em subida: anéis.","Meça a compressão e faça teste de estanqueidade (leak down)."],"pc":"Retentores, anéis"},
+  {"n":"Fumaça azul: respiro do cárter (PCV) entupido","p":25,"q":["acel"],"t":["Verifique a válvula PCV e as mangueiras do respiro. Pressão no cárter empurra óleo para a admissão."],"pc":"Válvula PCV"},
+  {"n":"Fumaça branca persistente: junta do cabeçote","p":30,"q":["quente"],"t":["Fumaça branca com cheiro adocicado e nível de água baixando. Faça teste de CO₂ no líquido de arrefecimento."],"pc":"Junta do cabeçote"},
+  {"n":"Fumaça preta: mistura rica","p":40,"q":["acel","frio"],"t":["Leia o ajuste de combustível e a sonda lambda. Verifique bico pingando, pressão alta de combustível e filtro de ar entupido."],"pc":"Bicos, regulador, filtro de ar"},
+  {"n":"Fumaça azul em motor turbo: retentor do turbo","p":15,"q":["acel","lenta"],"t":["Óleo na saída do compressor ou na intercooler. Verifique folga axial e radial do eixo do turbo."],"pc":"Turbina"}
+ ],
+ "a":"A cor da fumaça diz o que está queimando: azul é óleo, branca e persistente é líquido de arrefecimento, preta é excesso de combustível. Vapor branco que some depois que o motor esquenta, em dia frio, é normal."},
+
+{"id":"consumo","sis":"Emissões e combustível","tipo":"Comportamento","t":"Consumo alto de combustível","k":"gastando muito, consumo alto, faz pouco por litro, autonomia baixa",
+ "c":[
+  {"n":"Pneus com calibragem baixa","p":40,"q":["vel"],"t":["Calibre a frio conforme a etiqueta. Pneus murchos aumentam a resistência ao rolamento."],"pc":"Pneus"},
+  {"n":"Sonda lambda ou sensor de temperatura com leitura errada","p":40,"q":["frio"],"t":["Se o sensor de temperatura informa motor frio, a ECU enriquece. Compare as leituras no scanner.","Ajuste de combustível longo muito negativo indica mistura rica sendo corrigida."],"pc":"Sensores"},
+  {"n":"Válvula termostática aberta","p":30,"q":["frio","vel"],"t":["Motor demora muito para aquecer ou o ponteiro fica baixo em estrada. A ECU mantém a mistura de motor frio."],"pc":"Válvula termostática"},
+  {"n":"Freio arrastando","p":25,"q":["freio"],"t":["Roda quente depois de rodar sem frear. Gire a roda suspensa à mão: deve girar livre."],"pc":"Pinças, freio de mão"},
+  {"n":"Filtro de ar sujo ou bico com vazão alta","p":25,"q":["acel"],"t":["Inspecione o filtro de ar. Teste de vazão dos bicos em bancada."],"pc":"Filtro, bicos"},
+  {"n":"Adaptação flex depois de trocar o combustível","p":20,"q":["partida"],"t":["Depois de abastecer, a ECU leva alguns quilômetros para reconhecer a mistura. Consumo alto passageiro é normal; persistente, verifique a sonda."],"pc":"Estratégia flex"}
+ ],
+ "a":"Nos carros flex, a ECU descobre a proporção de etanol pela sonda lambda. Sonda ruim confunde tanto a mistura quanto a estratégia flex, e o consumo sobe. Lembre que o etanol rende menos por litro que a gasolina, então compare sempre com o mesmo combustível."},
+
+{"id":"cheiro-combustivel","sis":"Emissões e combustível","tipo":"Fumaça e cheiro","t":"Cheiro de combustível","k":"cheiro de gasolina, cheiro de etanol, vazamento de combustível, flauta, canister",
+ "c":[
+  {"n":"Vazamento na flauta ou anel de vedação dos bicos","p":45,"q":["quente","partida"],"t":["Com a bomba armada (chave ligada), inspecione a flauta e os anéis dos bicos com lanterna. Anéis ressecados vazam."],"pc":"Anéis, flauta"},
+  {"n":"Linha ou mangueira de combustível","p":35,"q":["parado"],"t":["Inspecione as linhas sob o carro e as conexões no filtro e no tanque."],"pc":"Linhas, filtro"},
+  {"n":"Reservatório de partida a frio vazando","p":30,"q":["parado","frio"],"t":["Cheiro de gasolina no cofre em carro flex antigo: inspecione o tanquinho e as mangueiras dele."],"pc":"Reservatório"},
+  {"n":"Canister saturado ou tampa do tanque","p":25,"q":["parado"],"t":["Cheiro perto do tanque e depois de abastecer até a boca: canister saturado. Verifique a tampa e o gargalo."],"pc":"Canister, tampa"}
+ ],
+ "a":"Combustível vazando no cofre perto de partes quentes é risco de incêndio. Não libere o carro com vazamento.",
+ "s":"Cheiro forte de combustível no cofre: não ligue o motor até achar o vazamento."},
+
+{"id":"ar-condicionado","sis":"Ar-condicionado","tipo":"Comportamento","t":"Ar-condicionado não gela","k":"ar não gela, ar fraco, compressor não arma, gás, filtro de cabine",
+ "c":[
+  {"n":"Gás baixo por vazamento","p":50,"q":["ac"],"t":["Meça as pressões de alta e baixa com manifold, motor a uns 1.500 rpm. Compare com a tabela do fabricante.","Procure vazamento com detector eletrônico ou corante UV antes de recarregar."],"pc":"Gás, vedações, condensador"},
+  {"n":"Compressor não arma","p":35,"q":["ac"],"t":["Veja se a embreagem eletromagnética gira. Teste fusível, relé, pressostato e a bobina da embreagem (aplique 12 V direto)."],"pc":"Compressor, relé, pressostato"},
+  {"n":"Condensador sujo ou ventoinha não liga","p":30,"q":["lenta","ac"],"t":["Gela em estrada e não gela parado: ventoinha ou condensador obstruído. Pressão de alta sobe muito em lenta."],"pc":"Condensador, ventoinha"},
+  {"n":"Filtro de cabine entupido","p":30,"q":["ac"],"t":["Ar sai fraco pelas saídas mesmo com a ventilação no máximo. Troque o filtro de cabine."],"pc":"Filtro de cabine"},
+  {"n":"Portinhola de mistura (atuador de temperatura)","p":15,"q":["ac"],"t":["Ar sai morno de um lado só ou não muda de temperatura: verifique o atuador da caixa evaporadora."],"pc":"Atuador"}
+ ],
+ "a":"O ar-condicionado é um ciclo fechado: o compressor pressiona o gás, o condensador libera o calor e o evaporador gela a cabine. Recarregar sem consertar o vazamento só adia o problema, e soltar gás é proibido."},
+
+{"id":"luz-abs","sis":"Freios","tipo":"Luz no painel","t":"Luz do ABS acesa","luz":"abs","k":"luz abs, sensor abs, abs não funciona, C0035",
+ "c":[
+  {"n":"Sensor de roda sujo ou com cabo rompido","p":55,"q":["chuva","buraco"],"t":["Leia o código no módulo ABS com scanner para saber qual roda. Meça a resistência do sensor indutivo e inspecione o cabo perto da suspensão."],"pc":"Sensor ABS"},
+  {"n":"Roda fônica trincada, suja ou enferrujada","p":30,"q":["chuva"],"t":["Inspecione o anel dentado na homocinética ou no cubo. Em rolamentos com anel magnético, montagem invertida impede a leitura."],"pc":"Roda fônica, rolamento"},
+  {"n":"Fusível ou alimentação do módulo","p":20,"q":["partida"],"t":["Confira os fusíveis da bomba e da válvula do ABS e o aterramento do módulo."],"pc":"Fusíveis"},
+  {"n":"Módulo ABS com defeito","p":15,"q":[],"t":["Só depois de descartar sensores e alimentação. Códigos de comunicação ou de falha interna apontam para o módulo."],"pc":"Módulo ABS"}
+ ],
+ "a":"Com a luz do ABS acesa, o freio comum continua funcionando, mas sem antitravamento. Se acender junto com a luz vermelha do freio, a distribuição de força entre os eixos também pode estar desligada.",
+ "s":"Luz do ABS junto com a luz vermelha do freio: freio comprometido, evite rodar."},
+
+{"id":"luz-airbag","sis":"Segurança","tipo":"Luz no painel","t":"Luz do airbag acesa","luz":"airbag","k":"luz do airbag, srs, cinta do volante, conector do banco",
+ "c":[
+  {"n":"Conector sob o banco (pré-tensionador ou airbag lateral)","p":45,"q":["parado"],"t":["Leia o código no módulo SRS. Conectores sob os bancos se soltam ao mexer no banco ou ao limpar o carro."],"pc":"Conectores"},
+  {"n":"Cinta de contato do volante (fita espiral)","p":40,"q":["curva"],"t":["Código do airbag do motorista, frequentemente junto com buzina ou botões do volante sem funcionar."],"pc":"Cinta de contato"},
+  {"n":"Módulo com registro de colisão","p":15,"q":[],"t":["Depois de acionamento, o módulo precisa de substituição ou procedimento do fabricante."],"pc":"Módulo SRS"},
+  {"n":"Bateria com tensão baixa","p":15,"q":["partida"],"t":["Tensão baixa durante a partida pode registrar falha. Apague e veja se volta depois de resolver a bateria."],"pc":"Bateria"}
+ ],
+ "a":"Com a luz acesa, o airbag pode não disparar numa batida. Todo trabalho no sistema exige cuidado com o acionamento acidental.",
+ "s":"Antes de mexer no sistema de airbag, desligue a bateria e aguarde o tempo indicado pelo fabricante (normalmente alguns minutos). Nunca meça resistência direto no airbag."},
+
+{"id":"correia-chiado","sis":"Motor","tipo":"Barulho","t":"Chiado de correia","k":"correia chiando, chiado ao ligar, chiado ao virar o volante, tensionador, polia",
+ "c":[
+  {"n":"Correia de acessórios ressecada ou frouxa","p":55,"q":["partida","frio","chuva","ac"],"t":["Inspecione rachaduras nos frisos e brilho. Borrife um pouco de água na correia: se o chiado para por um instante, é a correia."],"pc":"Correia"},
+  {"n":"Tensionador ou polia com rolamento gasto","p":35,"q":["lenta"],"t":["Com a correia retirada, gire as polias à mão: devem girar suaves e sem folga. Ruído contínuo tipo rolamento aponta para polia."],"pc":"Tensionador, polias"},
+  {"n":"Direção hidráulica com fluido baixo","p":25,"q":["curva","lenta"],"t":["Chiado ao esterçar todo parado. Confira o nível do fluido e procure vazamento."],"pc":"Fluido, bomba"},
+  {"n":"Polias desalinhadas","p":15,"q":["lenta"],"t":["Com régua, verifique o alinhamento entre polias, principalmente depois de troca de alternador ou compressor."],"pc":"Suportes"}
+ ],
+ "a":"A correia de acessórios gira alternador, bomba de direção e compressor do ar. Quando o atrito diminui ela patina e chia. Troque sempre com o tensionador se ele não mantiver a tensão."},
+
+{"id":"direcao-pesada","sis":"Suspensão e direção","tipo":"Comportamento","t":"Direção pesada","luz":"direcao","k":"direção dura, direção pesada, direção elétrica, luz da direção, bomba de direção",
+ "c":[
+  {"n":"Fluido baixo ou bomba hidráulica fraca","p":40,"q":["lenta","curva"],"t":["Confira nível e cor do fluido. Bomba fraca pesa mais em manobra parada e com motor em lenta."],"pc":"Bomba, fluido"},
+  {"n":"Direção elétrica em falha (sensor, motor ou alimentação)","p":40,"q":["partida","curva"],"t":["Luz da direção acesa: leia o código no módulo da direção. Verifique bateria, fusível e aterramento; tensão baixa desliga a assistência."],"pc":"Coluna elétrica, sensor de torque"},
+  {"n":"Pneus com calibragem baixa","p":30,"q":["curva"],"t":["Calibre conforme a etiqueta antes de qualquer outro diagnóstico."],"pc":"Pneus"},
+  {"n":"Terminais ou pivôs travando","p":20,"q":["curva","frio"],"t":["Com o carro suspenso e terminais soltos, mova a articulação à mão: deve mover sem prender."],"pc":"Terminais, pivôs"},
+  {"n":"Correia patinando (direção hidráulica)","p":20,"q":["lenta","chuva"],"t":["Direção pesa e chia ao esterçar. Inspecione correia e tensionador."],"pc":"Correia"}
+ ],
+ "a":"Direção hidráulica depende da bomba, que gira com o motor. Direção elétrica depende da bateria e do sensor de torque. Por isso, tensão baixa ou bateria ruim podem desligar a assistência elétrica."},
+
+{"id":"batida-motor","sis":"Motor","tipo":"Barulho","t":"Batida ou detonação no motor","k":"batida de pino, grilo, detonação, batida de biela, tuchos, barulho no motor",
+ "c":[
+  {"n":"Detonação por combustível ruim ou carbonização","p":45,"q":["acel","quente"],"t":["Som metálico tipo 'grilo' ao acelerar em subida. Verifique combustível, carbonização na câmara (com endoscópio) e o sensor de detonação no scanner (atraso de ponto)."],"pc":"Combustível, limpeza"},
+  {"n":"Sensor de detonação com defeito ou solto","p":30,"q":["acel"],"t":["Confira o torque de aperto do sensor e o chicote. Sensor solto não percebe a detonação."],"pc":"Sensor de detonação"},
+  {"n":"Tuchos hidráulicos com falta de óleo","p":35,"q":["partida","frio"],"t":["Taque-taque rápido logo depois da partida que some em segundos é comum; se persiste, verifique nível, óleo correto e pressão."],"pc":"Tuchos, óleo"},
+  {"n":"Bronzina de biela gasta (batida grave)","p":15,"q":["acel","quente"],"t":["Batida grave e metálica que aumenta com a carga e com o motor quente. Corte cilindro a cilindro: se o barulho muda num cilindro, é aquela biela. Meça pressão de óleo."],"pc":"Bronzinas, virabrequim"}
+ ],
+ "a":"Detonação é a mistura queimando fora de hora, empurrando o pistão contra a subida. A ECU atrasa o ponto para proteger o motor, e o carro perde força. Batida grave e funda é mecânica, não de combustão.",
+ "s":"Batida grave de biela: pare o motor. Continuar rodando pode quebrar o bloco."}
+],
+"obd": [
+ ["P0011","Comando de válvulas de admissão (banco 1) adiantado além do esperado","Óleo errado ou baixo, válvula solenoide do variador (VVT) travada, correia ou corrente fora de ponto","Confira nível e especificação do óleo; teste o solenoide do variador; verifique o ponto da distribuição",""],
+ ["P0101","Sinal do medidor de massa de ar (MAF) fora da faixa","Sensor sujo, entrada falsa de ar depois do sensor, filtro de ar entupido","Compare o fluxo em lenta com o esperado; limpe o sensor com produto próprio; procure vazamentos","marcha-lenta"],
+ ["P0106","Sinal do sensor MAP fora da faixa","Mangueira de vácuo do sensor solta, sensor ruim, entrada falsa de ar","Com chave ligada e motor desligado, o MAP deve marcar a pressão atmosférica; compare em lenta","marcha-lenta"],
+ ["P0107","Sinal do sensor MAP baixo","Chicote rompido, sem alimentação de 5 V, sensor","Meça 5 V de referência, massa e sinal no conector","marcha-lenta"],
+ ["P0108","Sinal do sensor MAP alto","Fio de sinal em curto com positivo, massa interrompida, sensor","Meça o sinal e a massa no conector","marcha-lenta"],
+ ["P0112","Sensor de temperatura do ar de admissão: sinal baixo","Curto do sinal com massa, sensor","Meça a resistência do sensor e compare com a tabela de temperatura",""],
+ ["P0113","Sensor de temperatura do ar de admissão: sinal alto","Conector solto, fio rompido, sensor aberto","Verifique o conector e a continuidade do chicote",""],
+ ["P0116","Sensor de temperatura do motor: leitura incoerente","Sensor com leitura errada, válvula termostática aberta","Compare a leitura com termômetro infravermelho","superaquecimento"],
+ ["P0117","Sensor de temperatura do motor: sinal baixo","Curto com massa, sensor","Meça a resistência do sensor e o chicote","partida-frio"],
+ ["P0118","Sensor de temperatura do motor: sinal alto","Conector solto ou oxidado, fio rompido","Verifique o conector e o chicote","partida-frio"],
+ ["P0121","Sensor de posição da borboleta (TPS): sinal incoerente","Sensor gasto, corpo de borboleta sujo, chicote","Observe o sinal subindo sem saltos enquanto abre a borboleta","marcha-lenta"],
+ ["P0122","Sensor de posição da borboleta: sinal baixo","Chicote, sensor, falta de alimentação","Meça 5 V de referência e o sinal","marcha-lenta"],
+ ["P0123","Sensor de posição da borboleta: sinal alto","Curto do sinal com 5 V, massa interrompida","Meça o sinal e a massa","marcha-lenta"],
+ ["P0128","Motor demora a atingir a temperatura de trabalho","Válvula termostática travada aberta, sensor de temperatura","Acompanhe o aquecimento no scanner; teste a válvula","consumo"],
+ ["P0130","Sonda lambda (banco 1, sensor 1): circuito","Sonda, chicote, vazamento no escapamento antes da sonda","Observe a oscilação da sonda com motor quente","luz-injecao"],
+ ["P0133","Sonda lambda (banco 1, sensor 1): resposta lenta","Sonda envelhecida ou contaminada, vazamento no escapamento","Compare a frequência de oscilação; procure vazamentos","luz-injecao"],
+ ["P0135","Aquecedor da sonda lambda (banco 1, sensor 1)","Aquecedor queimado, fusível, chicote","Meça a resistência do aquecedor (em geral poucos ohms) e a alimentação","luz-injecao"],
+ ["P0141","Aquecedor da sonda lambda (banco 1, sensor 2)","Aquecedor queimado, fusível, chicote","Meça a resistência do aquecedor e a alimentação","luz-injecao"],
+ ["P0171","Mistura pobre (banco 1)","Entrada falsa de ar, pressão de combustível baixa, bicos sujos, MAF ou MAP com leitura baixa","Veja o ajuste de combustível; teste de fumaça; meça a pressão de combustível","marcha-lenta"],
+ ["P0172","Mistura rica (banco 1)","Bico pingando, pressão de combustível alta, sensor de temperatura errado, filtro de ar entupido","Ajuste de combustível; pressão e estanqueidade dos bicos; leitura do ECT","fumaca"],
+ ["P0201","Circuito do bico injetor do cilindro 1","Bico com bobina aberta, conector, chicote","Meça a resistência do bico e o pulso no conector com caneta de polaridade","motor-falhando"],
+ ["P0217","Superaquecimento do motor","Falha no arrefecimento","Siga o diagnóstico de superaquecimento","superaquecimento"],
+ ["P0230","Circuito do relé da bomba de combustível","Relé, fusível, chicote","Teste o relé e o comando da ECU","gira-nao-pega"],
+ ["P0300","Falhas de combustão aleatórias em vários cilindros","Combustível ruim, entrada falsa de ar, pressão de combustível baixa, velas","Veja o contador de falhas por cilindro; teste combustível e vácuo","motor-falhando"],
+ ["P0301","Falha de combustão no cilindro 1","Vela, bobina, bico ou compressão do cilindro 1","Troque bobina e vela de cilindro e veja se a falha muda","motor-falhando"],
+ ["P0325","Circuito do sensor de detonação","Sensor solto ou com defeito, chicote","Confira o torque e o chicote do sensor","batida-motor"],
+ ["P0335","Circuito do sensor de rotação (virabrequim)","Sensor, folga, roda fônica danificada, chicote","Meça a resistência do sensor e observe o sinal no osciloscópio","gira-nao-pega"],
+ ["P0340","Circuito do sensor de fase (comando de válvulas)","Sensor, chicote, ponto da distribuição","Meça o sinal; confira o ponto","gira-nao-pega"],
+ ["P0401","Fluxo insuficiente da recirculação de gases (EGR)","Válvula EGR ou dutos carbonizados","Limpe ou teste a válvula e os dutos",""],
+ ["P0420","Eficiência do catalisador abaixo do limite (banco 1)","Catalisador gasto, sonda pós-catalisador ruim, vazamento no escapamento, falhas de combustão anteriores","Compare as sondas antes e depois do catalisador; resolva falhas de combustão antes","luz-injecao"],
+ ["P0442","Pequeno vazamento no sistema de vapores (EVAP)","Tampa do tanque, mangueiras do canister","Inspecione a tampa; faça teste de fumaça no EVAP","cheiro-combustivel"],
+ ["P0443","Circuito da válvula de purga do canister","Válvula, chicote","Meça a resistência da válvula e o comando","cheiro-combustivel"],
+ ["P0455","Grande vazamento no sistema de vapores (EVAP)","Tampa aberta ou ausente, mangueira solta","Confira a tampa e as mangueiras","cheiro-combustivel"],
+ ["P0500","Sensor de velocidade do veículo","Sensor, chicote, roda fônica do câmbio","Veja se o velocímetro funciona; meça o sinal",""],
+ ["P0505","Controle da marcha lenta","Corpo de borboleta sujo, atuador de marcha lenta, entrada falsa de ar","Limpe a borboleta e faça o reaprendizado","marcha-lenta"],
+ ["P0506","Marcha lenta abaixo do esperado","Borboleta suja, carga extra (ar, direção), entrada de ar restrita","Limpe e faça o reaprendizado","marcha-lenta"],
+ ["P0507","Marcha lenta acima do esperado","Entrada falsa de ar, borboleta travada, atuador","Teste de fumaça; verifique o retorno da borboleta","marcha-lenta"],
+ ["P0562","Tensão do sistema baixa","Alternador, bateria, cabos, consumo alto","Meça tensão de carga e queda de tensão nos cabos","bateria-carga"],
+ ["P0563","Tensão do sistema alta","Regulador do alternador com defeito","Meça a tensão de carga: acima de uns 15 V, troque o regulador","bateria-carga"],
+ ["P0601","Erro de memória da ECU","Falha interna da ECU","Confirme alimentação e aterramentos antes de condenar a ECU",""],
+ ["P0700","Falha registrada no módulo da transmissão automática","Código no módulo da transmissão","Leia os códigos do módulo da transmissão",""],
+ ["U0100","Perda de comunicação com a ECU do motor","Rede CAN, alimentação ou massa da ECU, conector","Meça as resistências da rede CAN (perto de 60 Ω entre CAN-H e CAN-L com tudo ligado) e a alimentação",""],
+ ["C0035","Sensor de velocidade da roda dianteira esquerda","Sensor, cabo, roda fônica","Meça o sensor e inspecione o cabo","luz-abs"]
+]
+}
