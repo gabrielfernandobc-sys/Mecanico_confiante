@@ -88,6 +88,8 @@ const modDe = sis => C.modulos.find(m => m.sis === sis);
 function telaInicio() {
   const d = marcarDia(); const v = vistos().length;
   const secoes = [
+    ['#modelos', 'Problemas por modelo', 'Pesquise o carro e veja os pontos de atenção mais relatados da frota brasileira.'],
+    ['#garagem', 'Minha garagem', 'Cadastre veículos e acompanhe revisões por km e por tempo.'],
     ['#diagnostico', 'Diagnóstico por sintoma', 'Barulho, luz no painel ou comportamento: causas mecânicas e elétricas ordenadas, com testes.'],
     ['#obd', 'Códigos OBD-II', 'Digite o código e veja o que significa, causas e testes. Decodifica qualquer código pelo padrão.'],
     ['#procedimentos', 'Desmontar e montar', 'Passo a passo de serviços comuns, ferramentas e cuidados.'],
@@ -102,12 +104,18 @@ function telaInicio() {
     <div class="acoes"><a class="btn sec" href="#diagnostico">Ver todos os sintomas</a><a class="btn sec" href="#modulos">Estudar por sistema</a></div>
     <div class="stats"><div><b>${v}/${C.modulos.length}</b><span>módulos explorados</span></div><div><b>${d.seq}</b><span>${d.seq === 1 ? 'dia seguido' : 'dias seguidos'} de estudo</span></div><div><b>${B.sintomas.length}</b><span>sintomas</span></div><div><b>${B.obd.length}</b><span>códigos comentados</span></div></div>
   </div>${painel()}</section>
-  <section class="band"><div class="in"><h2>Por onde começar</h2><div class="grade">${secoes.map(s => `<a class="card" href="${s[0]}"><h3>${s[1]}</h3><p>${s[2]}</p></a>`).join('')}</div></div></section>
+  ${alertaGaragem()}<section class="band"><div class="in"><h2>Por onde começar</h2><div class="grade">${secoes.map((s, i) => `<a class="card" style="--i:${i}" href="${s[0]}"><h3>${s[1]}</h3><p>${s[2]}</p></a>`).join('')}</div></div></section>
   <section class="band sec-cinza"><div class="in"><h2>Módulos por sistema</h2><div class="grade">${cardsModulos()}</div></div></section>`;
+}
+function alertaGaragem() {
+  const g = garagem(); if (!g.length) return '';
+  const l = g.map(v => ({ v, r: resumo(v) })).filter(x => x.r.venc || x.r.prox);
+  if (!l.length) return `<section class="band alerta ok"><div class="in"><b>Garagem em dia.</b> Nenhuma revisão vencida ou perto de vencer. <a href="#garagem">Ver veículos</a></div></section>`;
+  return `<section class="band alerta"><div class="in"><b>Revisões pedindo atenção:</b> ${l.map(x => `<a href="#g-${x.v.id}">${esc(x.v.apelido || x.v.modelo)}</a> (${[x.r.venc ? x.r.venc + ' vencido' + (x.r.venc > 1 ? 's' : '') : '', x.r.prox ? x.r.prox + ' próximo' + (x.r.prox > 1 ? 's' : '') : ''].filter(Boolean).join(', ')})`).join(' · ')}</div></section>`;
 }
 function cardsModulos() {
   const v = vistos();
-  return C.modulos.map(m => `<a class="card" href="#m-${m.id}"><span class="tag${v.includes(m.id) ? ' ok' : ''}">${v.includes(m.id) ? 'Explorado' : 'Disponível'}</span><h3>${esc(m.t)}</h3><p>${esc(m.d)}</p></a>`).join('');
+  return C.modulos.map((m, i) => `<a class="card" style="--i:${i}" href="#m-${m.id}"><span class="tag${v.includes(m.id) ? ' ok' : ''}">${v.includes(m.id) ? 'Explorado' : 'Disponível'}</span><h3>${esc(m.t)}</h3><p>${esc(m.d)}</p></a>`).join('');
 }
 function telaDiagnostico() {
   const lista = B.sintomas.filter(s => !filtroSis || s.sis === filtroSis);
@@ -117,7 +125,7 @@ function telaDiagnostico() {
   <div class="chips" id="chsis"><button class="chip" data-sis="" aria-pressed="${!filtroSis}">Todos</button>${B.sistemas.map(s => `<button class="chip" data-sis="${esc(s)}" aria-pressed="${filtroSis === s}">${esc(s)}</button>`).join('')}</div>
   <div class="grade" id="lsint">${cardsSint(lista)}</div></div></section>`;
 }
-const cardsSint = l => l.length ? l.map(s => `<a class="card" href="#s-${s.id}" data-k="${esc(norm(s.t + ' ' + s.k + ' ' + s.sis + ' ' + s.tipo))}"><span class="tag">${esc(s.sis)} · ${esc(s.tipo)}</span><h3>${esc(s.t)}</h3><p>${s.c.length} causas prováveis</p></a>`).join('') : '<p class="vazio">Nenhum sintoma neste filtro.</p>';
+const cardsSint = l => l.length ? l.map((s, i) => `<a class="card" style="--i:${i}" href="#s-${s.id}" data-k="${esc(norm(s.t + ' ' + s.k + ' ' + s.sis + ' ' + s.tipo))}"><span class="tag">${esc(s.sis)} · ${esc(s.tipo)}</span><h3>${esc(s.t)}</h3><p>${s.c.length} causas prováveis</p></a>`).join('') : '<p class="vazio">Nenhum sintoma neste filtro.</p>';
 
 function telaSintoma(id) {
   const s = sint(id); if (!s) return telaDiagnostico();
@@ -234,6 +242,7 @@ function montaIndice() {
     ...C.procedimentos.map(p => ({ tipo: 'Procedimento', t: p.t, href: '#p-' + p.id, r: p.cuid[0], a: norm(p.t), b: norm(p.sis + ' troca trocar desmontar montar'), c: norm(p.desm.concat(p.mont).join(' ')) })),
     ...C.modulos.map(m => ({ tipo: 'Módulo', t: m.t, href: '#m-' + m.id, r: m.d, a: norm(m.t), b: norm(m.d), c: norm(m.txt.join(' ')) })),
     ...C.glossario.map(g => ({ tipo: 'Glossário', t: g[0], href: '#glossario', r: g[1], a: norm(g[0]), b: '', c: norm(g[1]) })),
+    ...M.modelos.map(m => ({ tipo: 'Modelo', t: m.nome, href: '#v-' + m.id, r: m.p[0].t, a: norm(m.nome + ' ' + m.busca), b: norm(m.marca + ' ' + m.motor), c: norm(m.p.map(p => p.t + ' ' + p.d).join(' ')) })),
     ...B.obd.map(o => ({ tipo: 'Código', t: o[0] + ': ' + o[1], href: '#obd-' + o[0], r: o[2], a: norm(o[0]), b: norm(o[1]), c: norm(o[2]) }))
   ];
 }
@@ -256,6 +265,178 @@ function telaDuvidas(q) {
   <div id="rduv">${q ? responde(q) : ''}</div></div></section>`;
 }
 
+// ---------- modelos da frota brasileira ----------
+let M;
+let filtroMarca = '', filtroSisMod = '', buscaMod = '';
+const casaModelo = (m, q) => !q || norm(m.marca + ' ' + m.nome + ' ' + m.busca + ' ' + m.motor).includes(q);
+function modelosFiltrados() {
+  const q = norm(buscaMod).trim();
+  return M.modelos.filter(m => (!filtroMarca || m.marca.split(' e ').includes(filtroMarca)) && casaModelo(m, q) && (!filtroSisMod || m.p.some(p => p.sis === filtroSisMod)));
+}
+function cardsModelos() {
+  const l = modelosFiltrados();
+  if (!l.length) return '<p class="vazio">Nenhum modelo encontrado. Tente o nome sem a versão, por exemplo “Onix” ou “Strada”.</p>';
+  return l.map((m, i) => {
+    const ps = m.p.filter(p => !filtroSisMod || p.sis === filtroSisMod);
+    return `<a class="card modelo" style="--i:${i}" href="#v-${m.id}"><span class="tag">${esc(m.marca)} · ${esc(m.tipo)}</span><h3>${esc(m.nome)}</h3><p class="peca">${esc(m.motor)}</p><ul class="pontos">${ps.slice(0, 3).map(p => `<li><span class="sis">${esc(p.sis)}</span>${esc(p.t)}</li>`).join('')}</ul>${ps.length > 3 ? `<p class="peca">+${ps.length - 3} pontos de atenção</p>` : ''}</a>`;
+  }).join('');
+}
+function barrasSistemas() {
+  const cont = {};
+  M.modelos.forEach(m => m.p.forEach(p => cont[p.sis] = (cont[p.sis] || 0) + 1));
+  const l = Object.entries(cont).sort((a, b) => b[1] - a[1]); const max = l[0][1];
+  return l.map(([s, n]) => `<button class="lin${filtroSisMod === s ? ' on' : ''}" data-sismod="${esc(s)}"><span>${esc(s)}</span><span class="trilho"><i style="width:${Math.round(100 * n / max)}%"></i></span><b>${n}</b></button>`).join('');
+}
+function telaModelos() {
+  const marcas = [...new Set(M.modelos.flatMap(m => m.marca.split(' e ')))].sort();
+  return `<section class="band faixa"><div class="in"><h1>Problemas comuns por modelo</h1>
+  <p>Pesquise o carro que chegou na oficina e veja os pontos de atenção mais relatados da frota brasileira, com link para o diagnóstico completo.</p>
+  <div class="busca"><input type="search" id="qmod" value="${esc(buscaMod)}" placeholder="Pesquise o modelo: Onix, HB20, Strada, Ka…" aria-label="Pesquisar modelo" list="lmodelos"></div>
+  <div class="chips" id="chmarca"><button class="chip" data-marca="" aria-pressed="${!filtroMarca}">Todas as marcas</button>${marcas.map(m => `<button class="chip" data-marca="${esc(m)}" aria-pressed="${filtroMarca === m}">${esc(m)}</button>`).join('')}</div>
+  </div></section>
+  <section class="band"><div class="in duas inv"><div><div class="grade" id="lmod">${cardsModelos()}</div><p class="peca" style="margin-top:16px">${esc(M.aviso)}</p></div>
+  <aside><h3>Onde mais aparecem problemas</h3><p class="peca">Pontos de atenção por sistema. Toque para filtrar.</p><div class="barras" id="bsis">${barrasSistemas()}</div>${filtroSisMod ? '<button class="btn sec" data-sismod="" style="margin-top:10px">Limpar filtro de sistema</button>' : ''}</aside></div></section>`;
+}
+function telaModelo(id) {
+  const m = M.modelos.find(x => x.id === id); if (!m) return telaModelos();
+  return `<section class="band faixa"><div class="in"><p class="migalha"><a href="#modelos">Modelos</a> › ${esc(m.marca)}</p><h1>${esc(m.nome)}</h1><p>${esc(m.tipo)} · ${esc(m.motor)}</p>
+  <div class="acoes"><button class="btn" data-cadmodelo="${m.id}">Cadastrar na minha garagem</button></div></div></section>
+  <section class="band"><div class="in duas"><div><h2>Pontos de atenção</h2>${m.p.map((p, i) => `<article class="ponto" style="--i:${i}"><span class="tag">${esc(p.sis)}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${p.s && sint(p.s) ? `<a class="seta" href="#s-${p.s}">Diagnóstico: ${esc(sint(p.s).t)}</a>` : ''}</article>`).join('')}</div>
+  <aside><div class="aprenda"><h3>Antes de abrir o carro</h3><p>${esc(M.aviso)}</p><p>Confira também o histórico de revisões: muitos desses problemas aparecem com óleo fora da especificação ou trocas atrasadas.</p><p><a href="#manuais">Onde achar o manual do fabricante</a></p></div></aside></div></section>`;
+}
+const modeloDoVeiculo = v => { const w = norm(v.modelo).split(/\s+/)[0]; if (!w) return null; const mb = norm(v.marca); return M.modelos.find(m => (!mb || norm(m.marca).includes(mb) || mb.includes(norm(m.marca))) && (' ' + norm(m.busca + ' ' + m.nome).replace(/[,()]/g, ' ') + ' ').includes(' ' + w + ' ')) || null; };
+
+// ---------- minha garagem ----------
+const ITENS = [
+  ['rev', 'Revisão programada do fabricante', 10000, 12],
+  ['oleo', 'Óleo e filtro do motor', 10000, 12],
+  ['ar', 'Filtro de ar do motor', 20000, 24],
+  ['cabine', 'Filtro de cabine', 10000, 12],
+  ['comb', 'Filtro de combustível', 20000, 24],
+  ['velas', 'Velas de ignição', 30000, 36],
+  ['freio', 'Fluido de freio', 0, 24],
+  ['arref', 'Líquido de arrefecimento', 40000, 36],
+  ['correia', 'Correia dentada ou de comando', 0, 0],
+  ['alin', 'Alinhamento e balanceamento', 10000, 12],
+  ['insp', 'Inspeção de freios e suspensão', 10000, 12]
+];
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const garagem = () => store.get('garagem', []);
+const salvaGaragem = g => store.set('garagem', g);
+const dataLocal = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const fmtData = s => s ? dataLocal(s).toLocaleDateString('pt-BR') : '—';
+const fmtKm = n => (n == null || isNaN(n)) ? '—' : Math.round(n).toLocaleString('pt-BR') + ' km';
+const addMeses = (s, n) => { const d = dataLocal(s); d.setMonth(d.getMonth() + n); return d; };
+const DIA = 86400000;
+function statusItem(v, it) {
+  const feitos = v.hist.filter(h => h.itens.includes(it.id)).sort((a, b) => b.data.localeCompare(a.data) || b.km - a.km);
+  const ult = feitos[0] ? { km: feitos[0].km, data: feitos[0].data, real: true } : { km: v.base.km, data: v.base.data, real: false };
+  if (!it.km && !it.meses) return { it, ult, st: 'indef', txt: 'Defina o intervalo pelo manual', uso: 0 };
+  const hj = dataLocal(hoje());
+  const kmRest = it.km ? ult.km + it.km - v.km : null;
+  const prazo = it.meses ? addMeses(ult.data, it.meses) : null;
+  const diasRest = prazo ? Math.round((prazo - hj) / DIA) : null;
+  const usoKm = it.km ? (v.km - ult.km) / it.km : 0;
+  const usoT = it.meses ? (hj - dataLocal(ult.data)) / (prazo - dataLocal(ult.data)) : 0;
+  const uso = Math.max(0, Math.min(1, Math.max(usoKm, usoT)));
+  let st = 'ok';
+  if ((kmRest != null && kmRest <= 0) || (diasRest != null && diasRest <= 0)) st = 'venc';
+  else if ((kmRest != null && kmRest <= 1000) || (diasRest != null && diasRest <= 30)) st = 'prox';
+  const partes = [];
+  if (kmRest != null) partes.push(kmRest <= 0 ? `passou ${fmtKm(-kmRest)}` : `faltam ${fmtKm(kmRest)}`);
+  if (prazo) partes.push(diasRest <= 0 ? `venceu em ${prazo.toLocaleDateString('pt-BR')}` : `até ${prazo.toLocaleDateString('pt-BR')}`);
+  return { it, ult, st, txt: partes.join(' ou '), uso, kmRest, diasRest };
+}
+const ORDEM = { venc: 0, prox: 1, ok: 2, indef: 3 };
+const ROTULO = { venc: 'Vencido', prox: 'Próximo', ok: 'Em dia', indef: 'A definir' };
+const resumo = v => { const s = v.itens.map(it => statusItem(v, it)); return { venc: s.filter(x => x.st === 'venc').length, prox: s.filter(x => x.st === 'prox').length, s }; };
+
+function telaGaragem() {
+  const g = garagem();
+  const lista = g.length ? `<div class="grade">${g.map((v, i) => { const r = resumo(v); return `<a class="card veic" style="--i:${i}" href="#g-${v.id}">
+    <span class="tag">${esc(v.placa || 'Sem placa')}${v.ano ? ' · ' + esc(v.ano) : ''}</span><h3>${esc(v.apelido || v.modelo)}</h3><p>${esc([v.marca, v.modelo].filter(Boolean).join(' '))} · ${fmtKm(v.km)}</p>
+    <div class="selos">${r.venc ? `<span class="selo venc">${r.venc} vencido${r.venc > 1 ? 's' : ''}</span>` : ''}${r.prox ? `<span class="selo prox">${r.prox} próximo${r.prox > 1 ? 's' : ''}</span>` : ''}${!r.venc && !r.prox ? '<span class="selo ok">Tudo em dia</span>' : ''}</div></a>`; }).join('')}</div>`
+    : `<div class="vaziog"><svg viewBox="0 0 200 90" aria-hidden="true"><path d="M20 62h160v-14l-22-8-20-18H72L48 40l-28 6z" fill="var(--panel)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="58" cy="64" r="13" fill="var(--bg)" stroke="currentColor" stroke-width="3"/><circle cx="146" cy="64" r="13" fill="var(--bg)" stroke="currentColor" stroke-width="3"/><path d="M78 26h30v16H62zM116 26h20l14 16h-34z" fill="var(--bg)" stroke="currentColor" stroke-width="2"/></svg><h3>Nenhum veículo cadastrado</h3><p>Cadastre o carro com a quilometragem atual e a data da última revisão. O app avisa o que está vencido ou perto de vencer.</p></div>`;
+  return `<section class="band faixa"><div class="in"><h1>Minha garagem</h1><p>Acompanhe revisões e manutenções de cada veículo por quilometragem e por tempo.</p>
+  <div class="acoes"><button class="btn" id="novoveic">Cadastrar veículo</button><button class="btn sec" id="exportar">Exportar backup</button><label class="btn sec" for="importar">Importar backup</label><input type="file" id="importar" accept=".json,application/json" hidden></div>
+  <p class="peca" id="gmsg" role="status"></p></div></section>
+  <section class="band"><div class="in">${lista}<p class="peca" style="margin-top:18px">Os dados ficam salvos neste navegador. Use Exportar backup para guardar uma cópia ou passar para outro aparelho. Os intervalos sugeridos são referência: para manter a garantia, siga o plano de revisões do manual do veículo.</p></div></section>`;
+}
+function telaVeiculo(id) {
+  const v = garagem().find(x => x.id === id); if (!v) return telaGaragem();
+  const r = resumo(v); const s = r.s.sort((a, b) => ORDEM[a.st] - ORDEM[b.st] || b.uso - a.uso);
+  const mod = modeloDoVeiculo(v);
+  const hist = [...v.hist].sort((a, b) => b.data.localeCompare(a.data) || b.km - a.km);
+  const nomeItem = idi => (v.itens.find(i => i.id === idi) || {}).n || idi;
+  return `<section class="band faixa"><div class="in"><p class="migalha"><a href="#garagem">Minha garagem</a></p>
+  <h1>${esc(v.apelido || v.modelo)}</h1><p>${esc([v.marca, v.modelo, v.ano].filter(Boolean).join(' · '))}${v.placa ? ' · placa ' + esc(v.placa) : ''}</p>
+  <div class="kmbox"><div><b>${fmtKm(v.km)}</b><span>atualizado em ${fmtData(v.kmEm)}</span></div>
+  <form id="fkm" class="busca" style="margin:0"><input type="number" id="nkm" inputmode="numeric" min="0" step="1" placeholder="Nova quilometragem" aria-label="Nova quilometragem"><button class="btn">Atualizar km</button></form></div>
+  <div class="acoes"><button class="btn" id="regserv">Registrar serviço</button><button class="btn sec" id="editveic">Editar dados</button><button class="btn sec" id="editint">Ajustar intervalos</button><button class="btn sec perigo" id="delveic">Excluir</button></div>
+  </div></section>
+  <section class="band"><div class="in duas"><div><h2>${r.venc ? r.venc + (r.venc > 1 ? ' itens vencidos' : ' item vencido') : (r.prox ? r.prox + (r.prox > 1 ? ' itens' : ' item') + ' perto de vencer' : 'Manutenção em dia')}</h2>
+  <div class="itens">${s.map((x, i) => `<div class="item ${x.st}" style="--i:${i}"><div class="topo"><span class="nome">${esc(x.it.n)}</span><span class="selo ${x.st}">${ROTULO[x.st]}</span></div>
+    ${x.st !== 'indef' ? `<div class="trilho"><i style="width:${Math.round(x.uso * 100)}%"></i></div>` : ''}
+    <p class="peca">${esc(x.txt)}${x.st !== 'indef' ? ` · última: ${x.ult.real ? fmtData(x.ult.data) + ', ' + fmtKm(x.ult.km) : 'base do cadastro'}` : ''}</p></div>`).join('')}</div></div>
+  <aside>${mod ? `<div class="aprenda"><h3>Pontos de atenção do modelo</h3><ul>${mod.p.slice(0, 3).map(p => `<li>${esc(p.t)}</li>`).join('')}</ul><p><a href="#v-${mod.id}">Ver todos</a></p></div>` : ''}
+  <h3 style="margin-top:20px">Histórico</h3>${hist.length ? `<ol class="hist">${hist.map(h => `<li><b>${fmtData(h.data)}</b> · ${fmtKm(h.km)}<br>${esc(h.itens.map(nomeItem).join(', '))}${h.obs ? `<br><span class="peca">${esc(h.obs)}</span>` : ''}${h.valor ? `<br><span class="peca">R$ ${esc(Number(h.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 }))}</span>` : ''} <button class="link" data-delh="${h.id}">remover</button></li>`).join('')}</ol>` : '<p class="vazio">Nenhum serviço registrado ainda.</p>'}</aside></div></section>`;
+}
+
+// ---------- diálogos ----------
+const dlg = $('#dlg');
+let aoEnviar = null;
+function abrir(titulo, corpo, botao, fn) {
+  dlg.innerHTML = `<form method="dialog" id="fdlg"><h2 id="dlgt">${titulo}</h2>${corpo}<div class="acoes"><button class="btn" value="ok">${botao}</button><button class="btn sec" value="cancel" formnovalidate>Cancelar</button></div></form>`;
+  aoEnviar = fn; dlg.showModal();
+  const f = dlg.querySelector('input,select'); if (f) f.focus();
+}
+dlg.addEventListener('submit', e => {
+  if (e.submitter && e.submitter.value === 'cancel') { e.preventDefault(); dlg.close(); return; }
+  e.preventDefault();
+  const fd = Object.fromEntries(new FormData(e.target).entries());
+  fd._itens = [...e.target.querySelectorAll('input[name=itens]:checked')].map(i => i.value);
+  const erro = aoEnviar && aoEnviar(fd, e.target);
+  if (erro) { let p = dlg.querySelector('.erro'); if (!p) { p = document.createElement('p'); p.className = 'erro'; p.setAttribute('role', 'alert'); e.target.querySelector('.acoes').before(p); } p.textContent = erro; return; }
+  dlg.close(); rota();
+});
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+const campo = (id, rot, attrs = '', val = '') => `<label class="campo"><span>${rot}</span><input id="${id}" name="${id}" value="${esc(val)}" ${attrs}></label>`;
+function formVeiculo(v = {}) {
+  const marcas = [...new Set(M.modelos.map(m => m.marca))].sort();
+  return `<div class="campos">${campo('apelido', 'Apelido (opcional)', 'placeholder="Ex.: Onix do João"', v.apelido)}
+  <label class="campo"><span>Marca</span><input name="marca" list="lmarcas" value="${esc(v.marca || '')}" required><datalist id="lmarcas">${marcas.map(m => `<option value="${esc(m)}">`).join('')}</datalist></label>
+  ${campo('modelo', 'Modelo e versão', 'required placeholder="Ex.: Onix 1.0 Turbo"', v.modelo)}
+  ${campo('ano', 'Ano-modelo', 'type="number" min="1950" max="2100" inputmode="numeric"', v.ano)}
+  ${campo('placa', 'Placa (opcional)', 'maxlength="8" autocapitalize="characters"', v.placa)}
+  ${v.id ? '' : campo('km', 'Quilometragem atual', 'type="number" min="0" required inputmode="numeric"', '')}
+  ${v.id ? '' : `<p class="peca full">Base para calcular as próximas revisões: a última revisão feita. Se nunca fez, use a data e o km da compra.</p>${campo('bkm', 'Km da última revisão', 'type="number" min="0" required inputmode="numeric"', '')}${campo('bdata', 'Data da última revisão', 'type="date" required', '')}`}</div>`;
+}
+function cadastrar(pre = {}) {
+  abrir('Cadastrar veículo', formVeiculo(pre), 'Cadastrar', fd => {
+    const km = +fd.km, bkm = +fd.bkm;
+    if (bkm > km) return 'O km da última revisão não pode ser maior que o km atual.';
+    if (fd.bdata > hoje()) return 'A data da última revisão não pode estar no futuro.';
+    const v = { id: novoId(), apelido: fd.apelido.trim(), marca: fd.marca.trim(), modelo: fd.modelo.trim(), ano: fd.ano, placa: fd.placa.trim().toUpperCase(), km, kmEm: hoje(), base: { km: bkm, data: fd.bdata }, itens: ITENS.map(([id, n, k, m]) => ({ id, n, km: k, meses: m })), hist: [] };
+    const g = garagem(); g.push(v); salvaGaragem(g);
+    history.replaceState(null, '', '#g-' + v.id);
+  });
+}
+function mudaVeic(id, fn) { const g = garagem(); const v = g.find(x => x.id === id); if (v) { fn(v, g); salvaGaragem(g); } }
+
+// ---------- menu ----------
+const topo = $('.top'), nav = $('#nav'), ind = $('#ind');
+function moveIndicador() {
+  const a = nav.querySelector('a.on');
+  if (!a || getComputedStyle($('#menu')).display !== 'none') { ind.style.opacity = 0; return; }
+  ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`;
+}
+const fechaMenu = () => { topo.classList.remove('aberto'); $('#menu').setAttribute('aria-expanded', 'false'); };
+$('#menu').addEventListener('click', () => { const ab = topo.classList.toggle('aberto'); $('#menu').setAttribute('aria-expanded', ab); });
+$('#veu').addEventListener('click', fechaMenu);
+nav.addEventListener('click', e => { if (e.target.closest('a')) fechaMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaMenu(); });
+const roIndicador = new ResizeObserver(moveIndicador); roIndicador.observe(nav);
+
 // ---------- roteamento ----------
 let ultimaPergunta = '';
 function rota() {
@@ -264,6 +445,10 @@ function rota() {
   if (h === 'inicio') html = telaInicio();
   else if (h === 'diagnostico') { html = telaDiagnostico(); ativo = h; }
   else if (h.startsWith('s-')) { html = telaSintoma(h.slice(2)); ativo = 'diagnostico'; }
+  else if (h === 'modelos') { html = telaModelos(); ativo = h; }
+  else if (h.startsWith('v-')) { html = telaModelo(h.slice(2)); ativo = 'modelos'; }
+  else if (h === 'garagem') { html = telaGaragem(); ativo = h; }
+  else if (h.startsWith('g-')) { html = telaVeiculo(h.slice(2)); ativo = 'garagem'; }
   else if (h === 'obd') { html = telaOBD(''); ativo = 'obd'; }
   else if (h.startsWith('obd-')) { html = telaOBD(h.slice(4)); ativo = 'obd'; }
   else if (h === 'modulos') { html = telaModulos(); ativo = h; }
@@ -275,17 +460,22 @@ function rota() {
   else if (h === 'duvidas') { html = telaDuvidas(ultimaPergunta); ativo = h; }
   else html = telaInicio();
   app.innerHTML = html;
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + ativo));
+  app.classList.remove('entra'); void app.offsetWidth; app.classList.add('entra');
+  nav.querySelectorAll('a').forEach(a => { const on = a.getAttribute('href') === '#' + ativo; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  moveIndicador();
   const t = app.querySelector('h1'); document.title = (t && h !== 'inicio' ? t.textContent + ' · ' : '') + 'Mecânica automotiva';
-  window.scrollTo(0, 0);
 }
+const rotaNova = () => { rota(); window.scrollTo(0, 0); };
+const rotaFica = () => { const y = window.scrollY; rota(); window.scrollTo(0, y); app.classList.remove('entra'); };
 
 // ---------- eventos (delegados) ----------
 app.addEventListener('click', e => {
   const luz = e.target.closest('.luz'); if (luz) { location.hash = luz.dataset.href; return; }
-  const cs = e.target.closest('#chsis .chip'); if (cs) { filtroSis = cs.dataset.sis; rota(); return; }
+  const cs = e.target.closest('#chsis .chip'); if (cs) { filtroSis = cs.dataset.sis; rotaFica(); return; }
+  const cm = e.target.closest('#chmarca .chip'); if (cm) { filtroMarca = cm.dataset.marca; rotaFica(); return; }
+  const sm = e.target.closest('[data-sismod]'); if (sm) { filtroSisMod = filtroSisMod === sm.dataset.sismod ? '' : sm.dataset.sismod; rotaFica(); return; }
   const cq = e.target.closest('#chcond .chip');
-  if (cq) { const id = location.hash.slice(3); const l = sel[id] || []; const q = cq.dataset.q; sel[id] = l.includes(q) ? l.filter(x => x !== q) : [...l, q]; const y = window.scrollY; rota(); window.scrollTo(0, y); return; }
+  if (cq) { const id = location.hash.slice(3); const l = sel[id] || []; const q = cq.dataset.q; sel[id] = l.includes(q) ? l.filter(x => x !== q) : [...l, q]; rotaFica(); return; }
   const qb = e.target.closest('.quiz button');
   if (qb) { const box = qb.closest('.quiz'); const certa = +box.dataset.certa; const j = +qb.dataset.j; box.querySelectorAll('button').forEach((b, k) => { b.classList.remove('certo', 'errado'); if (k === certa) b.classList.add('certo'); }); if (j !== certa) qb.classList.add('errado'); box.querySelector('[role=status]').textContent = j === certa ? 'Certo!' : 'Não é essa. A correta está marcada em verde.'; return; }
   if (e.target.id === 'copiar') {
@@ -293,22 +483,71 @@ app.addEventListener('click', e => {
     const txt = s.t + '\n\n' + r.map((c, i) => `${i + 1}. ${c.n} (${c.sc}%)\n` + c.t.map(t => '   - ' + t).join('\n')).join('\n\n');
     const ok = $('#copok');
     navigator.clipboard.writeText(txt).then(() => ok.textContent = 'Copiado.', () => ok.textContent = 'Não foi possível copiar neste navegador.');
+    return;
   }
+  const cmod = e.target.closest('[data-cadmodelo]');
+  if (cmod) { const m = M.modelos.find(x => x.id === cmod.dataset.cadmodelo); cadastrar({ marca: m.marca.split(' ')[0], modelo: m.nome.split(/[,(]/)[0].split(' e ')[0].trim() }); return; }
+  if (e.target.id === 'novoveic') { cadastrar(); return; }
+  if (e.target.id === 'exportar') {
+    const txt = JSON.stringify({ app: 'mecanico-confiante', versao: 1, garagem: garagem() }, null, 2);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'garagem-' + hoje() + '.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000); $('#gmsg').textContent = 'Backup gerado.'; return;
+  }
+  const vid = location.hash.startsWith('#g-') ? location.hash.slice(3) : null;
+  if (vid && e.target.id === 'regserv') {
+    const v = garagem().find(x => x.id === vid);
+    abrir('Registrar serviço', `<fieldset class="itensck"><legend>O que foi feito</legend>${v.itens.map(i => `<label><input type="checkbox" name="itens" value="${i.id}"> ${esc(i.n)}</label>`).join('')}</fieldset>
+    <div class="campos">${campo('data', 'Data', `type="date" required max="${hoje()}"`, hoje())}${campo('km', 'Quilometragem', 'type="number" min="0" required inputmode="numeric"', v.km)}${campo('valor', 'Valor em R$ (opcional)', 'type="number" min="0" step="0.01" inputmode="decimal"', '')}${campo('obs', 'Oficina e observações (opcional)', 'maxlength="200"', '')}</div>`, 'Salvar', fd => {
+      if (!fd._itens.length) return 'Marque pelo menos um item.';
+      mudaVeic(vid, v => { v.hist.push({ id: novoId(), data: fd.data, km: +fd.km, itens: fd._itens, obs: fd.obs.trim(), valor: fd.valor ? +fd.valor : null }); if (+fd.km > v.km) { v.km = +fd.km; v.kmEm = fd.data; } });
+    }); return;
+  }
+  if (vid && e.target.id === 'editveic') {
+    const v = garagem().find(x => x.id === vid);
+    abrir('Editar veículo', formVeiculo(v), 'Salvar', fd => { mudaVeic(vid, v => Object.assign(v, { apelido: fd.apelido.trim(), marca: fd.marca.trim(), modelo: fd.modelo.trim(), ano: fd.ano, placa: fd.placa.trim().toUpperCase() })); }); return;
+  }
+  if (vid && e.target.id === 'editint') {
+    const v = garagem().find(x => x.id === vid);
+    abrir('Ajustar intervalos', `<p class="peca">Use o plano de manutenção do manual. Deixe 0 para não controlar por km ou por tempo.</p><div class="tabint">${v.itens.map(i => `<div><span>${esc(i.n)}</span><label><input type="number" min="0" step="500" name="km_${i.id}" value="${i.km}" aria-label="${esc(i.n)}: km"> km</label><label><input type="number" min="0" name="m_${i.id}" value="${i.meses}" aria-label="${esc(i.n)}: meses"> meses</label></div>`).join('')}</div>`, 'Salvar', fd => {
+      mudaVeic(vid, v => v.itens.forEach(i => { i.km = Math.max(0, +fd['km_' + i.id] || 0); i.meses = Math.max(0, +fd['m_' + i.id] || 0); }));
+    }); return;
+  }
+  if (vid && e.target.id === 'delveic') {
+    const v = garagem().find(x => x.id === vid);
+    abrir('Excluir veículo?', `<p>${esc(v.apelido || v.modelo)} e todo o histórico de serviços serão apagados deste navegador. Não dá para desfazer, a não ser que você tenha um backup.</p>`, 'Excluir', () => { salvaGaragem(garagem().filter(x => x.id !== vid)); history.replaceState(null, '', '#garagem'); }); return;
+  }
+  const dh = e.target.closest('[data-delh]');
+  if (vid && dh) { mudaVeic(vid, v => { v.hist = v.hist.filter(h => h.id !== dh.dataset.delh); }); rotaFica(); }
+});
+app.addEventListener('change', e => {
+  if (e.target.id !== 'importar' || !e.target.files[0]) return;
+  e.target.files[0].text().then(t => {
+    const d = JSON.parse(t); const l = Array.isArray(d) ? d : d.garagem;
+    if (!Array.isArray(l) || l.some(v => !v.id || !Array.isArray(v.itens) || !Array.isArray(v.hist) || !v.base)) throw new Error('formato');
+    const g = garagem(); l.forEach(v => { const i = g.findIndex(x => x.id === v.id); if (i >= 0) g[i] = v; else g.push(v); }); salvaGaragem(g);
+    rotaFica(); $('#gmsg').textContent = `${l.length} veículo(s) importado(s).`;
+  }).catch(() => { $('#gmsg').textContent = 'Arquivo inválido. Use um backup exportado por este app.'; });
 });
 app.addEventListener('keydown', e => { const luz = e.target.closest && e.target.closest('.luz'); if (luz && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = luz.dataset.href; } });
 app.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'fobd') location.hash = 'obd-' + $('#qobd').value.trim().toUpperCase();
   if (e.target.id === 'fduv') { ultimaPergunta = $('#qduv').value; $('#rduv').innerHTML = responde(ultimaPergunta); }
-  if (e.target.id === 'fbusca') { const q = $('#qhome').value.trim(); const c = /^[pcbu][0-3][0-9a-f]{3}$/i.test(q); if (c) location.hash = 'obd-' + q.toUpperCase(); else { ultimaPergunta = q; location.hash = 'duvidas'; if (location.hash === '#duvidas') rota(); } }
+  if (e.target.id === 'fbusca') { const q = $('#qhome').value.trim(); const c = /^[pcbu][0-3][0-9a-f]{3}$/i.test(q); if (c) location.hash = 'obd-' + q.toUpperCase(); else { ultimaPergunta = q; location.hash = 'duvidas'; } }
+  if (e.target.id === 'fkm') {
+    const n = +$('#nkm').value; const vid = location.hash.slice(3);
+    if (!$('#nkm').value || n < 0) return;
+    mudaVeic(vid, v => { v.km = n; v.kmEm = hoje(); }); rotaFica();
+  }
 });
 app.addEventListener('input', e => {
   if (e.target.id === 'qdiag') { const q = norm(e.target.value); document.querySelectorAll('#lsint .card').forEach(c => c.hidden = q && !c.dataset.k.includes(q)); }
   if (e.target.id === 'qglo') { const q = norm(e.target.value); document.querySelectorAll('#lglo > div').forEach(c => c.hidden = q && !c.dataset.k.includes(q)); }
+  if (e.target.id === 'qmod') { buscaMod = e.target.value; $('#lmod').innerHTML = cardsModelos(); }
 });
-window.addEventListener('hashchange', rota);
+window.addEventListener('hashchange', rotaNova);
 
-Promise.all(['data/base.json', 'data/conteudo.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
-  .then(([b, c]) => { B = b; C = c; montaIndice(); rota(); })
+Promise.all(['data/base.json', 'data/conteudo.json', 'data/modelos.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+  .then(([b, c, m]) => { B = b; C = c; M = m; montaIndice(); rota(); })
   .catch(err => { app.innerHTML = `<p class="band">Não foi possível carregar os dados (${esc(err.message)}). Recarregue a página.</p>`; });
 }
