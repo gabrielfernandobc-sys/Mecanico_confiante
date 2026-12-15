@@ -1,5 +1,5 @@
 /* Service worker: o app abre sem internet depois da primeira visita. */
-const VERSAO = 'mc-v1';
+const VERSAO = 'mc-v2';
 const BASE = ['./', 'index.html', 'style.css', 'app.js', 'obd.js', 'carro3d.js', 'manifest.webmanifest',
   'data/base.json', 'data/conteudo.json', 'data/modelos.json', 'data/catalogo.json', 'data/componentes.json',
   'icones/icone-192.png', 'icones/icone-512.png'];
@@ -9,7 +9,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(BASE).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO && k !== 'mc-dados').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
@@ -33,4 +33,13 @@ self.addEventListener('fetch', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => { const u = e.notification.data && e.notification.data.url || './'; for (const c of l) { if ('focus' in c) { c.navigate(u); return c.focus(); } } return self.clients.openWindow(u); }));
+});
+self.addEventListener('periodicsync', e => {
+  if (e.tag !== 'revisoes') return;
+  e.waitUntil(caches.open('mc-dados').then(c => c.match('lembretes.json')).then(r => r ? r.json() : null).then(d => {
+    if (!d || !d.on || !d.p.length) return;
+    const x = d.p[0];
+    const corpo = d.p.length === 1 ? `${x.nome}: ${x.venc.concat(x.prox).join(', ').toLowerCase()}` : `${d.p.length} veículos com revisões vencidas ou perto de vencer.`;
+    return self.registration.showNotification('Revisões pedindo atenção', { body: corpo, icon: 'icones/icone-192.png', tag: 'revisoes', data: { url: './#' + (d.p.length === 1 ? 'g-' + x.id : 'garagem') } });
+  }).catch(() => {}));
 });

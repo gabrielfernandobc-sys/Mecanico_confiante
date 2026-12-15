@@ -363,7 +363,7 @@ const ITENS = [
 ];
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const garagem = () => store.get('garagem', []);
-const salvaGaragem = g => store.set('garagem', g);
+const salvaGaragem = g => { store.set('garagem', g); setTimeout(publicaResumo, 0); };
 const dataLocal = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 const fmtData = s => s ? dataLocal(s).toLocaleDateString('pt-BR') : '—';
 const fmtKm = n => (n == null || isNaN(n)) ? '—' : Math.round(n).toLocaleString('pt-BR') + ' km';
@@ -386,8 +386,49 @@ function statusItem(v, it) {
   const partes = [];
   if (kmRest != null) partes.push(kmRest <= 0 ? `passou ${fmtKm(-kmRest)}` : `faltam ${fmtKm(kmRest)}`);
   if (prazo) partes.push(diasRest <= 0 ? `venceu em ${prazo.toLocaleDateString('pt-BR')}` : `até ${prazo.toLocaleDateString('pt-BR')}`);
-  return { it, ult, st, txt: partes.join(' ou '), uso, kmRest, diasRest };
+  return { it, ult, st, txt: partes.join(' ou '), uso, kmRest, diasRest, prazo, quando: dataPrevista(v, kmRest, prazo) };
 }
+function kmPorDia(v) { const ini = v.hist.length ? [...v.hist].sort((a, b) => a.data.localeCompare(b.data))[0] : v.base; const d = (dataLocal(v.kmEm || hoje()) - dataLocal(ini.data)) / DIA; return d >= 20 && v.km > ini.km ? (v.km - ini.km) / d : null; }
+function dataPrevista(v, kmRest, prazo) {
+  const hj = dataLocal(hoje()); let d = prazo || null; const kd = kmPorDia(v);
+  if (kmRest != null && kd) { const pk = new Date(hj.getTime() + Math.max(0, kmRest / kd) * DIA); if (!d || pk < d) d = pk; }
+  if (d && d < hj) d = hj; return d;
+}
+const ymd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+function ics(eventos) {
+  const e = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const ag = new Date(); const st = ag.getUTCFullYear() + String(ag.getUTCMonth() + 1).padStart(2, '0') + String(ag.getUTCDate()).padStart(2, '0') + 'T' + String(ag.getUTCHours()).padStart(2, '0') + String(ag.getUTCMinutes()).padStart(2, '0') + '00Z';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mecanico confiante//PT-BR', 'CALSCALE:GREGORIAN', ...eventos.flatMap(x => { const f = new Date(x.d.getTime() + DIA); return ['BEGIN:VEVENT', 'UID:' + x.uid + '@mecanico-confiante', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + ymd(x.d), 'DTEND;VALUE=DATE:' + ymd(f), 'SUMMARY:' + e(x.t), 'DESCRIPTION:' + e(x.desc), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(x.t), 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT']; }), 'END:VCALENDAR'].join('\r\n');
+}
+function eventoItem(v, x) { const nome = v.apelido || [v.marca, v.modelo].filter(Boolean).join(' '); return { uid: v.id + '-' + x.it.id + '-' + ymd(x.quando), d: x.quando, t: `${x.it.n}: ${nome}`, desc: `${x.it.n} do ${nome}${v.placa ? ' (' + v.placa + ')' : ''}. ${x.txt}. Km atual registrado: ${fmtKm(v.km)}. Lembrete criado pelo app Mecânico confiante.` }; }
+function linkGoogle(ev) { const f = new Date(ev.d.getTime() + DIA); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.t) + '&dates=' + ymd(ev.d) + '/' + ymd(f) + '&details=' + encodeURIComponent(ev.desc); }
+function baixar(nome, txt, tipo) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: tipo })); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+
+// avisos no aparelho
+const avisos = () => store.get('avisos', { on: false, ultimo: '' });
+function pendencias() { return garagem().map(v => ({ v, s: resumo(v).s.filter(x => x.st === 'venc' || x.st === 'prox') })).filter(x => x.s.length); }
+async function publicaResumo() {
+  try { if (!('caches' in window)) return; const c = await caches.open('mc-dados'); const p = pendencias().map(x => ({ id: x.v.id, nome: x.v.apelido || x.v.modelo, venc: x.s.filter(i => i.st === 'venc').map(i => i.it.n), prox: x.s.filter(i => i.st === 'prox').map(i => i.it.n) })); await c.put('lembretes.json', new Response(JSON.stringify({ on: avisos().on, p }), { headers: { 'Content-Type': 'application/json' } })); } catch (e) {}
+}
+async function avisarSePreciso() {
+  const a = avisos(); if (!a.on || !('Notification' in window) || Notification.permission !== 'granted' || a.ultimo === hoje()) return;
+  const p = pendencias(); store.set('avisos', { ...a, ultimo: hoje() }); if (!p.length) return;
+  const x = p[0]; const corpo = p.length === 1 ? `${x.v.apelido || x.v.modelo}: ${x.s.map(i => i.it.n.toLowerCase()).join(', ')}` : `${p.length} veículos com revisões vencidas ou perto de vencer.`;
+  try { const reg = await navigator.serviceWorker?.getRegistration(); const op = { body: corpo, icon: 'icones/icone-192.png', badge: 'icones/icone-192.png', tag: 'revisoes', data: { url: './#' + (p.length === 1 ? 'g-' + x.v.id : 'garagem') } }; if (reg) reg.showNotification('Revisões pedindo atenção', op); else new Notification('Revisões pedindo atenção', op); } catch (e) {}
+}
+async function ligaAvisos() {
+  if (!('Notification' in window)) return 'Este navegador não mostra avisos. No iPhone, instale o app na Tela de Início primeiro.';
+  const r = await Notification.requestPermission(); if (r !== 'granted') return 'Os avisos foram bloqueados. Libere nas configurações do navegador para este site.';
+  store.set('avisos', { on: true, ultimo: '' }); publicaResumo(); avisarSePreciso();
+  try { const reg = await navigator.serviceWorker?.ready; if (reg && reg.periodicSync) await reg.periodicSync.register('revisoes', { minInterval: 24 * 60 * 60 * 1000 }); } catch (e) {}
+  return '';
+}
+function painelAvisos() {
+  const a = avisos(); const ok = a.on && 'Notification' in window && Notification.permission === 'granted';
+  return `<div class="avisos"><div><h3>Lembretes</h3><p>${ok ? 'Avisos ligados neste aparelho: ao abrir o app (e em segundo plano no Android com o app instalado), você é avisado das revisões vencidas ou perto de vencer.' : 'Receba um aviso neste aparelho quando uma revisão estiver vencendo, ou coloque as datas na sua agenda.'}</p></div>
+  <div class="acoes">${ok ? '<button class="btn sec" id="desligaavisos">Desligar avisos</button>' : '<button class="btn" id="ligaavisos">Ativar avisos</button>'}</div></div>`;
+}
+
 const ORDEM = { venc: 0, prox: 1, ok: 2, indef: 3 };
 const ROTULO = { venc: 'Vencido', prox: 'Próximo', ok: 'Em dia', indef: 'A definir' };
 const resumo = v => { const s = v.itens.map(it => statusItem(v, it)); return { venc: s.filter(x => x.st === 'venc').length, prox: s.filter(x => x.st === 'prox').length, s }; };
@@ -401,7 +442,7 @@ function telaGaragem() {
   return `<section class="band faixa"><div class="in"><h1>Minha garagem</h1><p>Acompanhe revisões e manutenções de cada veículo por quilometragem e por tempo.</p>
   <div class="acoes"><button class="btn" id="novoveic">Cadastrar veículo</button><button class="btn sec" id="exportar">Exportar backup</button><label class="btn sec" for="importar">Importar backup</label><input type="file" id="importar" accept=".json,application/json" hidden></div>
   <p class="peca" id="gmsg" role="status"></p></div></section>
-  <section class="band"><div class="in">${lista}<p class="peca" style="margin-top:18px">Os dados ficam salvos neste navegador. Use Exportar backup para guardar uma cópia ou passar para outro aparelho. Os intervalos sugeridos são referência: para manter a garantia, siga o plano de revisões do manual do veículo.</p></div></section>`;
+  <section class="band"><div class="in">${g.length ? painelAvisos() : ''}${lista}<p class="peca" style="margin-top:18px">Os dados ficam salvos neste navegador. Use Exportar backup para guardar uma cópia ou passar para outro aparelho. Os intervalos sugeridos são referência: para manter a garantia, siga o plano de revisões do manual do veículo.</p></div></section>`;
 }
 function telaVeiculo(id) {
   const v = garagem().find(x => x.id === id); if (!v) return telaGaragem();
@@ -418,7 +459,9 @@ function telaVeiculo(id) {
   <section class="band"><div class="in duas"><div><h2>${r.venc ? r.venc + (r.venc > 1 ? ' itens vencidos' : ' item vencido') : (r.prox ? r.prox + (r.prox > 1 ? ' itens' : ' item') + ' perto de vencer' : 'Manutenção em dia')}</h2>
   <div class="itens">${s.map((x, i) => `<div class="item ${x.st}" style="--i:${i}"><div class="topo"><span class="nome">${esc(x.it.n)}</span><span class="selo ${x.st}">${ROTULO[x.st]}</span></div>
     ${x.st !== 'indef' ? `<div class="trilho"><i style="width:${Math.round(x.uso * 100)}%"></i></div>` : ''}
-    <p class="peca">${esc(x.txt)}${x.st !== 'indef' ? ` · última: ${x.ult.real ? fmtData(x.ult.data) + ', ' + fmtKm(x.ult.km) : 'base do cadastro'}` : ''}</p></div>`).join('')}</div></div>
+    <p class="peca">${esc(x.txt)}${x.st !== 'indef' ? ` · última: ${x.ult.real ? fmtData(x.ult.data) + ', ' + fmtKm(x.ult.km) : 'base do cadastro'}` : ''}</p>
+    ${x.quando ? `<p class="agenda">Previsto para ${x.quando.toLocaleDateString('pt-BR')}${x.kmRest != null && kmPorDia(v) ? ' (pela média de uso)' : ''} · <a href="${linkGoogle(eventoItem(v, x))}" target="_blank" rel="noopener">Google Agenda</a> · <button class="link" data-ics="${x.it.id}">Baixar para outra agenda</button></p>` : ''}</div>`).join('')}</div>
+  <div class="acoes" style="margin-top:14px"><button class="btn sec" id="icstodos">Colocar todas as próximas revisões na agenda</button></div></div>
   <aside>${mod ? `<div class="aprenda"><h3>Pontos de atenção do modelo</h3><ul>${mod.p.slice(0, 3).map(p => `<li>${esc(p.t)}</li>`).join('')}</ul><p><a href="#v-${mod.id}">Ver todos</a></p></div>` : ''}
   ${ordens().some(o => o.vid === v.id) ? `<h3 style="margin-top:20px">Ordens de serviço</h3><ul>${ordens().filter(o => o.vid === v.id).sort((a, b) => b.num - a.num).map(o => `<li><a href="#os-${o.id}">Nº ${numOS(o)}</a> · ${fmtData(o.data)} · ${ST_OS[o.status]} · ${BRL(totais(o).total)}</li>`).join('')}</ul>` : ''}
   <h3 style="margin-top:20px">Histórico</h3>${hist.length ? `<ol class="hist">${hist.map(h => `<li><b>${fmtData(h.data)}</b> · ${fmtKm(h.km)}<br>${esc(h.itens.map(nomeItem).join(', '))}${h.obs ? `<br><span class="peca">${esc(h.obs)}</span>` : ''}${h.valor ? `<br><span class="peca">R$ ${esc(Number(h.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 }))}</span>` : ''} <button class="link" data-delh="${h.id}">remover</button></li>`).join('')}</ol>` : '<p class="vazio">Nenhum serviço registrado ainda.</p>'}</aside></div></section>`;
@@ -742,6 +785,11 @@ app.addEventListener('click', e => {
   const vid = location.hash.startsWith('#g-') ? location.hash.slice(3) : null;
   if (vid && e.target.id === 'regserv') { registrarServico(vid); return; }
   if (vid && e.target.id === 'osveic') { novaOS(vid); return; }
+  const ic = e.target.closest('[data-ics]');
+  if (vid && ic) { const v = garagem().find(x => x.id === vid); const x = resumo(v).s.find(s => s.it.id === ic.dataset.ics); baixar(`lembrete-${x.it.id}.ics`, ics([eventoItem(v, x)]), 'text/calendar'); return; }
+  if (vid && e.target.id === 'icstodos') { const v = garagem().find(x => x.id === vid); const ev = resumo(v).s.filter(x => x.quando).map(x => eventoItem(v, x)); baixar(`revisoes-${(v.placa || v.modelo || 'veiculo').replace(/\W+/g, '-')}.ics`, ics(ev), 'text/calendar'); return; }
+  if (e.target.id === 'ligaavisos') { ligaAvisos().then(m => { rotaFica(); if (m) { const g = $('#gmsg'); if (g) g.textContent = m; } }); return; }
+  if (e.target.id === 'desligaavisos') { store.set('avisos', { on: false, ultimo: '' }); publicaResumo(); rotaFica(); return; }
   if (vid && e.target.id === 'editveic') {
     const v = garagem().find(x => x.id === vid);
     abrir('Editar veículo', formVeiculo(v), 'Salvar', fd => { mudaVeic(vid, v => Object.assign(v, { apelido: fd.apelido.trim(), marca: fd.marca.trim(), modelo: fd.modelo.trim(), ano: fd.ano, placa: fd.placa.trim().toUpperCase() })); }); return;
@@ -808,6 +856,6 @@ const avisaRede = () => { const r = $('#rede'); r.hidden = navigator.onLine; r.t
 window.addEventListener('online', avisaRede); window.addEventListener('offline', avisaRede); avisaRede();
 
 Promise.all(['data/base.json', 'data/conteudo.json', 'data/modelos.json', 'data/catalogo.json', 'data/componentes.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
-  .then(([b, c, m, k, d]) => { B = b; C = c; M = m; K = k; D = d; montaIndice(); rota(); })
+  .then(([b, c, m, k, d]) => { B = b; C = c; M = m; K = k; D = d; montaIndice(); rota(); publicaResumo(); avisarSePreciso(); })
   .catch(err => { app.innerHTML = `<p class="band">Não foi possível carregar os dados (${esc(err.message)}). Recarregue a página.</p>`; });
 }

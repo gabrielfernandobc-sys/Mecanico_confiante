@@ -292,3 +292,9 @@ input:focus,select:focus{border-color:var(--blu);outline:none}
   .so-imprime{display:block!important;padding:0!important}
   .entra>section{animation:none!important}
 }
+
+/* ---------- lembretes ---------- */
+.avisos{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:22px;background:var(--panel)}
+.avisos h3{margin:0 0 4px}.avisos p{margin:0}
+.agenda{font-size:14px;margin:6px 0 0;color:var(--mute)}
+.agenda a{font-weight:600}
