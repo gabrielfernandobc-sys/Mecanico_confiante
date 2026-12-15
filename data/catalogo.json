@@ -1,0 +1,19 @@
+{
+"aviso": "Anos-modelo aproximados de venda no Brasil. Se o seu não aparecer, digite livremente.",
+"atual": 2027,
+"marcas": {
+ "Chevrolet": [["Agile",2010,2014],["Astra",1999,2011],["Celta",2001,2015],["Classic",2003,2016],["Cobalt",2012,2019],["Corsa",1994,2012],["Cruze",2012,2023],["Equinox",2018,2024],["Joy",2020,2022],["Meriva",2003,2012],["Montana",2004,null],["Onix",2013,null],["Onix Plus",2020,null],["Prisma",2007,2019],["S10",1995,null],["Spin",2013,null],["Tracker",2014,null],["Trailblazer",2013,null],["Vectra",1994,2011],["Zafira",2001,2012]],
+ "Citroën": [["Aircross",2011,2020],["Basalt",2025,null],["C3",2003,null],["C3 Aircross",2023,null],["C4 Cactus",2019,2024],["Xsara Picasso",2001,2012]],
+ "Fiat": [["Argo",2018,null],["Cronos",2018,null],["Doblò",2001,2021],["Fastback",2023,null],["Fiorino",1988,null],["Grand Siena",2012,2021],["Idea",2006,2016],["Linea",2009,2016],["Mobi",2017,null],["Palio",1996,2017],["Palio Weekend",1997,2020],["Pulse",2022,null],["Punto",2008,2017],["Siena",1997,2016],["Strada",1999,null],["Titano",2024,null],["Toro",2016,null],["Uno",1984,2021]],
+ "Ford": [["Bronco Sport",2021,null],["EcoSport",2003,2021],["Fiesta",1996,2019],["Focus",2000,2019],["Fusion",2006,2020],["Ka",1997,2021],["Ka Sedan",2015,2021],["Maverick",2022,null],["Ranger",1998,null],["Territory",2021,null]],
+ "Honda": [["City",2010,null],["Civic",1997,2021],["CR-V",2007,null],["Fit",2004,2021],["HR-V",2015,null],["WR-V",2017,2022],["ZR-V",2023,null]],
+ "Hyundai": [["Creta",2017,null],["HB20",2013,null],["HB20S",2013,null],["HB20X",2014,2019],["i30",2009,2016],["ix35",2010,2022],["Santa Fe",2007,2021],["Tucson",2006,null]],
+ "Jeep": [["Commander",2022,null],["Compass",2017,null],["Renegade",2015,null]],
+ "Mitsubishi": [["ASX",2011,2021],["Eclipse Cross",2019,null],["L200",1996,null],["Outlander",2008,null],["Pajero",2000,2021]],
+ "Nissan": [["Frontier",2003,null],["Kicks",2017,null],["Livina",2010,2014],["March",2012,2020],["Sentra",2007,null],["Versa",2012,null]],
+ "Peugeot": [["2008",2016,null],["206",1999,2010],["207",2009,2015],["208",2013,null],["3008",2011,null],["307",2002,2012],["Partner",2000,null]],
+ "Renault": [["Captur",2017,2024],["Clio",1999,2016],["Duster",2012,null],["Kardian",2025,null],["Kwid",2018,null],["Logan",2007,2022],["Oroch",2016,null],["Sandero",2008,2022],["Scénic",1999,2011]],
+ "Toyota": [["Corolla",1999,null],["Corolla Cross",2022,null],["Etios",2013,2021],["Hilux",1992,null],["SW4",1993,null],["Yaris",2019,2024]],
+ "Volkswagen": [["Amarok",2010,null],["CrossFox",2005,2018],["Fox",2004,2021],["Gol",1981,2023],["Golf",1994,2019],["Jetta",2007,null],["Nivus",2021,null],["Polo",2003,null],["Saveiro",1983,null],["SpaceFox",2006,2018],["T-Cross",2020,null],["Taos",2021,null],["Tera",2026,null],["Up!",2015,2021],["Virtus",2018,null],["Voyage",1982,2023]]
+}
+}

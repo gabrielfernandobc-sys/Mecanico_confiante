@@ -89,6 +89,7 @@ function telaInicio() {
   const d = marcarDia(); const v = vistos().length;
   const secoes = [
     ['#modelos', 'Problemas por modelo', 'Pesquise o carro e veja os pontos de atenção mais relatados da frota brasileira.'],
+    ['#carro3d', 'Carro 3D', 'Toque numa peça e veja onde fica, como funciona e o que acontece quando falha.'],
     ['#garagem', 'Minha garagem', 'Cadastre veículos e acompanhe revisões por km e por tempo.'],
     ['#diagnostico', 'Diagnóstico por sintoma', 'Barulho, luz no painel ou comportamento: causas mecânicas e elétricas ordenadas, com testes.'],
     ['#obd', 'Códigos OBD-II', 'Digite o código e veja o que significa, causas e testes. Decodifica qualquer código pelo padrão.'],
@@ -146,6 +147,7 @@ function telaSintoma(id) {
       <ol>${c.t.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="peca">Peças e sistema: ${esc(c.pc)}${c.hit ? ' · combina com ' + c.hit + ' condição(ões) marcada(s)' : ''}</p></details>`).join('')}
     <button class="btn sec copiar" id="copiar">Copiar roteiro de testes</button> <span id="copok" class="peca" role="status"></span>
   </div><aside>
+    ${D.componentes.some(c => c.s.includes(id)) ? `<div class="ver3d"><h3>Ver no carro 3D</h3><div class="chips">${D.componentes.filter(c => c.s.includes(id)).map(c => `<a class="chip" href="#c-${c.id}">${esc(c.n)}</a>`).join('')}</div></div>` : ''}
     <div class="aprenda"><h3>Entenda</h3><p>${esc(s.a)}</p>${m ? `<p><a href="#m-${m.id}">Estudar o módulo ${esc(m.t)}</a></p>` : ''}</div>
     ${cods.length ? `<h3 style="margin-top:20px">Códigos relacionados</h3><p>${cods.map(o => `<a href="#obd-${o[0]}">${o[0]}</a>`).join(' · ')}</p>` : ''}
     ${pr.length ? `<h3 style="margin-top:20px">Procedimentos do sistema</h3><ul>${pr.map(p => `<li><a href="#p-${p.id}">${esc(p.t)}</a></li>`).join('')}</ul>` : ''}
@@ -266,7 +268,7 @@ function telaDuvidas(q) {
 }
 
 // ---------- modelos da frota brasileira ----------
-let M;
+let M, K, D;
 let filtroMarca = '', filtroSisMod = '', buscaMod = '';
 const casaModelo = (m, q) => !q || norm(m.marca + ' ' + m.nome + ' ' + m.busca + ' ' + m.motor).includes(q);
 function modelosFiltrados() {
@@ -275,7 +277,7 @@ function modelosFiltrados() {
 }
 function cardsModelos() {
   const l = modelosFiltrados();
-  if (!l.length) return '<p class="vazio">Nenhum modelo encontrado. Tente o nome sem a versão, por exemplo “Onix” ou “Strada”.</p>';
+  if (!l.length) { const q = norm(buscaMod).trim(); const cat = q && Object.entries(K.marcas).flatMap(([mk, l]) => l.map(m => [mk, ...m])).find(m => norm(m[1]).startsWith(q)); return cat ? `<div class="card"><span class="tag">${esc(cat[0])} · ${cat[2]}–${cat[3] || 'hoje'}</span><h3>${esc(cat[1])}</h3><p>Ainda não há pontos de atenção específicos cadastrados para este modelo. Use o <a href="#diagnostico">diagnóstico por sintoma</a> ou veja as peças no <a href="#carro3d">carro 3D</a>.</p></div>` : '<p class="vazio">Nenhum modelo encontrado. Tente o nome sem a versão, por exemplo “Onix” ou “Strada”.</p>'; }
   return l.map((m, i) => {
     const ps = m.p.filter(p => !filtroSisMod || p.sis === filtroSisMod);
     return `<a class="card modelo" style="--i:${i}" href="#v-${m.id}"><span class="tag">${esc(m.marca)} · ${esc(m.tipo)}</span><h3>${esc(m.nome)}</h3><p class="peca">${esc(m.motor)}</p><ul class="pontos">${ps.slice(0, 3).map(p => `<li><span class="sis">${esc(p.sis)}</span>${esc(p.t)}</li>`).join('')}</ul>${ps.length > 3 ? `<p class="peca">+${ps.length - 3} pontos de atenção</p>` : ''}</a>`;
@@ -291,7 +293,7 @@ function telaModelos() {
   const marcas = [...new Set(M.modelos.flatMap(m => m.marca.split(' e ')))].sort();
   return `<section class="band faixa"><div class="in"><h1>Problemas comuns por modelo</h1>
   <p>Pesquise o carro que chegou na oficina e veja os pontos de atenção mais relatados da frota brasileira, com link para o diagnóstico completo.</p>
-  <div class="busca"><input type="search" id="qmod" value="${esc(buscaMod)}" placeholder="Pesquise o modelo: Onix, HB20, Strada, Ka…" aria-label="Pesquisar modelo" list="lmodelos"></div>
+  <div class="busca"><input type="search" id="qmod" value="${esc(buscaMod)}" placeholder="Pesquise o modelo: Onix, HB20, Strada, Ka…" aria-label="Pesquisar modelo" list="lmodelos" autocomplete="off"><datalist id="lmodelos">${[...new Set(Object.values(K.marcas).flat().map(m => m[0]))].sort().map(m => `<option value="${esc(m)}">`).join('')}</datalist></div>
   <div class="chips" id="chmarca"><button class="chip" data-marca="" aria-pressed="${!filtroMarca}">Todas as marcas</button>${marcas.map(m => `<button class="chip" data-marca="${esc(m)}" aria-pressed="${filtroMarca === m}">${esc(m)}</button>`).join('')}</div>
   </div></section>
   <section class="band"><div class="in duas inv"><div><div class="grade" id="lmod">${cardsModelos()}</div><p class="peca" style="margin-top:16px">${esc(M.aviso)}</p></div>
@@ -401,21 +403,34 @@ dlg.addEventListener('submit', e => {
 });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 const campo = (id, rot, attrs = '', val = '') => `<label class="campo"><span>${rot}</span><input id="${id}" name="${id}" value="${esc(val)}" ${attrs}></label>`;
+function catModelos(marca) { const k = Object.keys(K.marcas).find(x => norm(x) === norm(marca)); return k ? K.marcas[k] : []; }
+function catAnos(marca, modelo) { const m = catModelos(marca).find(x => norm(x[0]) === norm(String(modelo).split(' ')[0]) || norm(x[0]) === norm(modelo)); if (!m) return null; const fim = m[2] || K.atual; const l = []; for (let a = fim; a >= m[1]; a--) l.push(a); return { de: m[1], ate: m[2], l }; }
+function opcoesModelo(marca) { return catModelos(marca).map(m => `<option value="${esc(m[0])}">${m[1]}–${m[2] || 'hoje'}</option>`).join(''); }
+function opcoesAno(marca, modelo) { const r = catAnos(marca, modelo); return r ? r.l.map(a => `<option value="${a}">`).join('') : ''; }
 function formVeiculo(v = {}) {
-  const marcas = [...new Set(M.modelos.map(m => m.marca))].sort();
-  return `<div class="campos">${campo('apelido', 'Apelido (opcional)', 'placeholder="Ex.: Onix do João"', v.apelido)}
-  <label class="campo"><span>Marca</span><input name="marca" list="lmarcas" value="${esc(v.marca || '')}" required><datalist id="lmarcas">${marcas.map(m => `<option value="${esc(m)}">`).join('')}</datalist></label>
-  ${campo('modelo', 'Modelo e versão', 'required placeholder="Ex.: Onix 1.0 Turbo"', v.modelo)}
-  ${campo('ano', 'Ano-modelo', 'type="number" min="1950" max="2100" inputmode="numeric"', v.ano)}
+  const marcas = Object.keys(K.marcas).sort((a, b) => a.localeCompare(b));
+  return `<div class="campos">
+  <label class="campo"><span>Marca</span><input name="marca" id="fmarca" list="lmarcas" value="${esc(v.marca || '')}" required autocomplete="off" placeholder="Ex.: Chevrolet"><datalist id="lmarcas">${marcas.map(m => `<option value="${esc(m)}">`).join('')}</datalist></label>
+  <label class="campo"><span>Modelo</span><input name="modelo" id="fmodelo" list="lmods" value="${esc(v.modelo || '')}" required autocomplete="off" placeholder="Escolha ou digite"><datalist id="lmods">${opcoesModelo(v.marca || '')}</datalist></label>
+  <label class="campo"><span>Ano-modelo</span><input name="ano" id="fano" list="lanos" type="number" min="1950" max="2100" inputmode="numeric" value="${esc(v.ano || '')}" autocomplete="off"><datalist id="lanos">${opcoesAno(v.marca || '', v.modelo || '')}</datalist><small class="peca" id="dano">${v.marca && v.modelo && catAnos(v.marca, v.modelo) ? 'Vendido no Brasil de ' + catAnos(v.marca, v.modelo).de + (catAnos(v.marca, v.modelo).ate ? ' a ' + catAnos(v.marca, v.modelo).ate : ' até hoje') + ' (aprox.)' : ''}</small></label>
+  ${campo('apelido', 'Apelido (opcional)', 'placeholder="Ex.: Carro do João"', v.apelido)}
   ${campo('placa', 'Placa (opcional)', 'maxlength="8" autocapitalize="characters"', v.placa)}
   ${v.id ? '' : campo('km', 'Quilometragem atual', 'type="number" min="0" required inputmode="numeric"', '')}
   ${v.id ? '' : `<p class="peca full">Base para calcular as próximas revisões: a última revisão feita. Se nunca fez, use a data e o km da compra.</p>${campo('bkm', 'Km da última revisão', 'type="number" min="0" required inputmode="numeric"', '')}${campo('bdata', 'Data da última revisão', 'type="date" required', '')}`}</div>`;
 }
+dlg.addEventListener('input', e => {
+  if (e.target.id === 'fmarca') { $('#lmods').innerHTML = opcoesModelo(e.target.value); }
+  if (e.target.id === 'fmarca' || e.target.id === 'fmodelo') {
+    const mk = $('#fmarca').value, md = $('#fmodelo').value; $('#lanos').innerHTML = opcoesAno(mk, md);
+    const r = catAnos(mk, md); $('#dano').textContent = r ? `Vendido no Brasil de ${r.de}${r.ate ? ' a ' + r.ate : ' até hoje'} (aprox.)` : '';
+  }
+});
 function cadastrar(pre = {}) {
   abrir('Cadastrar veículo', formVeiculo(pre), 'Cadastrar', fd => {
     const km = +fd.km, bkm = +fd.bkm;
     if (bkm > km) return 'O km da última revisão não pode ser maior que o km atual.';
     if (fd.bdata > hoje()) return 'A data da última revisão não pode estar no futuro.';
+    const r = catAnos(fd.marca, fd.modelo); if (r && fd.ano && (+fd.ano < r.de || +fd.ano > (r.ate || K.atual))) return `Esse modelo foi vendido no Brasil de ${r.de}${r.ate ? ' a ' + r.ate : ' até hoje'}. Confira o ano-modelo.`;
     const v = { id: novoId(), apelido: fd.apelido.trim(), marca: fd.marca.trim(), modelo: fd.modelo.trim(), ano: fd.ano, placa: fd.placa.trim().toUpperCase(), km, kmEm: hoje(), base: { km: bkm, data: fd.bdata }, itens: ITENS.map(([id, n, k, m]) => ({ id, n, km: k, meses: m })), hist: [] };
     const g = garagem(); g.push(v); salvaGaragem(g);
     history.replaceState(null, '', '#g-' + v.id);
@@ -437,12 +452,63 @@ nav.addEventListener('click', e => { if (e.target.closest('a')) fechaMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaMenu(); });
 const roIndicador = new ResizeObserver(moveIndicador); roIndicador.observe(nav);
 
+// ---------- carro 3D ----------
+const carregar = src => new Promise((ok, falha) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => falha(new Error(src)); document.head.append(s); });
+let tresPronto = null;
+const libs3D = () => tresPronto || (tresPronto = carregar('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js')
+  .then(() => carregar('https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js')).then(() => carregar('carro3d.js'))
+  .catch(e => { tresPronto = null; throw e; }));
+let busca3D = '';
+function lista3D() {
+  const q = norm(busca3D).trim();
+  return B.sistemas.map(s => { const l = D.componentes.filter(c => c.sis === s && (!q || norm(c.n + ' ' + c.d + ' ' + c.sis).includes(q))); return l.length ? `<h4>${esc(s)}</h4><div class="pecas">${l.map(c => `<button class="peca3d" data-c="${c.id}">${esc(c.n)}</button>`).join('')}</div>` : ''; }).join('') || '<p class="vazio">Nenhuma peça com esse nome.</p>';
+}
+function info3D(id) {
+  const c = D.componentes.find(x => x.id === id);
+  if (!c) return `<h3>Toque numa peça</h3><p>Arraste para girar, use a roda do mouse ou o gesto de pinça para aproximar. Toque numa peça no carro ou na lista para destacá-la.</p><h4>Ver um sistema funcionando</h4><div class="chips">${Object.entries(D.fluxos).map(([k, f]) => `<button class="chip" data-fluxo="${k}"><i class="pt" style="background:${f.cor}"></i>${esc(f.n)}</button>`).join('')}</div>`;
+  const f = c.f && D.fluxos[c.f];
+  return `<span class="tag">${esc(c.sis)}</span><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p>
+  <h4>Quando falha</h4><p>${esc(c.fal)}</p>
+  ${f ? `<p class="fluxo"><i class="pt" style="background:${f.cor}"></i>${esc(f.d)}</p>` : ''}
+  ${c.s.length ? `<h4>Diagnóstico</h4><ul>${c.s.filter(sint).map(s => `<li><a class="seta" href="#s-${s}">${esc(sint(s).t)}</a></li>`).join('')}</ul>` : ''}
+  ${c.p.length ? `<h4>Desmontar e montar</h4><ul>${c.p.map(p => C.procedimentos.find(x => x.id === p)).filter(Boolean).map(p => `<li><a class="seta" href="#p-${p.id}">${esc(p.t)}</a></li>`).join('')}</ul>` : ''}
+  <button class="btn sec" data-limpar3d>Ver o carro inteiro</button>`;
+}
+function tela3D() {
+  return `<section class="band tres"><div class="in"><h1>Carro 3D</h1><p>Modelo esquemático de um carro de passeio com motor dianteiro transversal, como a maioria da frota brasileira. A posição exata das peças muda de modelo para modelo.</p></div>
+  <div class="in palco3d"><div class="cena" id="cena"><span class="rot3d" hidden></span><div class="carregando" id="car3d">Carregando o modelo 3D…</div>
+    <div class="ctl3d"><button class="chip" id="t-raio" aria-pressed="true">Raio-X</button><button class="chip" id="t-giro" aria-pressed="false">Girar</button>
+    ${[['tres', '3/4'], ['lado', 'Lado'], ['frente', 'Frente'], ['cima', 'Cima'], ['baixo', 'Por baixo']].map(v => `<button class="chip" data-vista="${v[0]}">${v[1]}</button>`).join('')}</div></div>
+  <aside class="painel3d"><div class="info3d" id="info3d">${info3D(null)}</div>
+  <div class="busca"><input type="search" id="q3d" value="${esc(busca3D)}" placeholder="Buscar peça: bomba, sonda, radiador…" aria-label="Buscar peça"></div><div id="l3d">${lista3D()}</div></aside></div></section>`;
+}
+function escolhe3D(id) {
+  if (window.Carro3D && Carro3D.ativo()) Carro3D.selecionar(id);
+  const i = $('#info3d'); if (i) { i.innerHTML = info3D(id); i.classList.remove('troca'); void i.offsetWidth; i.classList.add('troca'); }
+  document.querySelectorAll('.peca3d').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === id));
+  history.replaceState(null, '', id ? '#c-' + id : '#carro3d');
+  const pn = $('.painel3d'); if (pn && pn.scrollTop) pn.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id && matchMedia('(max-width: 900px)').matches) $('#cena').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function monta3D(id) {
+  libs3D().then(() => {
+    const cena = $('#cena'); if (!cena) return;
+    try { Carro3D.iniciar(cena, D, escolhe3D); } catch (e) { $('#car3d').textContent = 'Este navegador não conseguiu abrir o 3D (WebGL desativado).'; return; }
+    $('#car3d').remove();
+    const calma = matchMedia('(prefers-reduced-motion: reduce)').matches; $('#t-giro').setAttribute('aria-pressed', !calma);
+    if (id) escolhe3D(id);
+  }).catch(() => { const c = $('#car3d'); if (c) c.textContent = 'Não foi possível carregar o 3D. Verifique a internet e recarregue.'; });
+}
+
 // ---------- roteamento ----------
 let ultimaPergunta = '';
 function rota() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
   let html, ativo = '';
+  const eh3d = h === 'carro3d' || h.startsWith('c-');
+  if (!eh3d && window.Carro3D && Carro3D.ativo()) Carro3D.parar();
   if (h === 'inicio') html = telaInicio();
+  else if (eh3d) { html = tela3D(); ativo = 'carro3d'; }
   else if (h === 'diagnostico') { html = telaDiagnostico(); ativo = h; }
   else if (h.startsWith('s-')) { html = telaSintoma(h.slice(2)); ativo = 'diagnostico'; }
   else if (h === 'modelos') { html = telaModelos(); ativo = h; }
@@ -460,6 +526,7 @@ function rota() {
   else if (h === 'duvidas') { html = telaDuvidas(ultimaPergunta); ativo = h; }
   else html = telaInicio();
   app.innerHTML = html;
+  if (eh3d) monta3D(h.startsWith('c-') ? h.slice(2) : null);
   app.classList.remove('entra'); void app.offsetWidth; app.classList.add('entra');
   nav.querySelectorAll('a').forEach(a => { const on = a.getAttribute('href') === '#' + ativo; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   moveIndicador();
@@ -471,6 +538,12 @@ const rotaFica = () => { const y = window.scrollY; rota(); window.scrollTo(0, y)
 // ---------- eventos (delegados) ----------
 app.addEventListener('click', e => {
   const luz = e.target.closest('.luz'); if (luz) { location.hash = luz.dataset.href; return; }
+  const pc = e.target.closest('[data-c]'); if (pc) { escolhe3D(pc.dataset.c); return; }
+  if (e.target.closest('[data-limpar3d]')) { escolhe3D(null); Carro3D.vista('tres'); return; }
+  const fx = e.target.closest('[data-fluxo]'); if (fx && window.Carro3D && Carro3D.ativo()) { Carro3D.fluxo(fx.dataset.fluxo); document.querySelectorAll('[data-fluxo]').forEach(b => b.setAttribute('aria-pressed', b === fx)); return; }
+  const vs = e.target.closest('[data-vista]'); if (vs && window.Carro3D && Carro3D.ativo()) { Carro3D.vista(vs.dataset.vista); return; }
+  if (e.target.id === 't-raio' && window.Carro3D && Carro3D.ativo()) { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); Carro3D.raioX(v); return; }
+  if (e.target.id === 't-giro' && window.Carro3D && Carro3D.ativo()) { const v = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', v); Carro3D.girar(v); return; }
   const cs = e.target.closest('#chsis .chip'); if (cs) { filtroSis = cs.dataset.sis; rotaFica(); return; }
   const cm = e.target.closest('#chmarca .chip'); if (cm) { filtroMarca = cm.dataset.marca; rotaFica(); return; }
   const sm = e.target.closest('[data-sismod]'); if (sm) { filtroSisMod = filtroSisMod === sm.dataset.sismod ? '' : sm.dataset.sismod; rotaFica(); return; }
@@ -543,11 +616,12 @@ app.addEventListener('submit', e => {
 app.addEventListener('input', e => {
   if (e.target.id === 'qdiag') { const q = norm(e.target.value); document.querySelectorAll('#lsint .card').forEach(c => c.hidden = q && !c.dataset.k.includes(q)); }
   if (e.target.id === 'qglo') { const q = norm(e.target.value); document.querySelectorAll('#lglo > div').forEach(c => c.hidden = q && !c.dataset.k.includes(q)); }
+  if (e.target.id === 'q3d') { busca3D = e.target.value; $('#l3d').innerHTML = lista3D(); }
   if (e.target.id === 'qmod') { buscaMod = e.target.value; $('#lmod').innerHTML = cardsModelos(); }
 });
 window.addEventListener('hashchange', rotaNova);
 
-Promise.all(['data/base.json', 'data/conteudo.json', 'data/modelos.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
-  .then(([b, c, m]) => { B = b; C = c; M = m; montaIndice(); rota(); })
+Promise.all(['data/base.json', 'data/conteudo.json', 'data/modelos.json', 'data/catalogo.json', 'data/componentes.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+  .then(([b, c, m, k, d]) => { B = b; C = c; M = m; K = k; D = d; montaIndice(); rota(); })
   .catch(err => { app.innerHTML = `<p class="band">Não foi possível carregar os dados (${esc(err.message)}). Recarregue a página.</p>`; });
 }
