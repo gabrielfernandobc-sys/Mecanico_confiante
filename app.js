@@ -316,7 +316,7 @@ function modelosFiltrados() {
 }
 function cardsModelos() {
   const l = modelosFiltrados();
-  if (!l.length) { const q = norm(buscaMod).trim(); const cat = q && Object.entries(K.marcas).flatMap(([mk, l]) => l.map(m => [mk, ...m])).find(m => norm(m[1]).startsWith(q)); return cat ? `<div class="card"><span class="tag">${esc(cat[0])} · ${cat[2]}–${cat[3] || 'hoje'}</span><h3>${esc(cat[1])}</h3><p>Ainda não há pontos de atenção específicos cadastrados para este modelo. Use o <a href="#diagnostico">diagnóstico por sintoma</a> ou veja as peças no <a href="#carro3d">carro 3D</a>.</p></div>` : '<p class="vazio">Nenhum modelo encontrado. Tente o nome sem a versão, por exemplo “Onix” ou “Strada”.</p>'; }
+  if (!l.length) { const q = norm(buscaMod).trim(); const cat = q && Object.entries(K.marcas).flatMap(([mk, l]) => l.map(m => [mk, ...m])).find(m => norm(m[1]).startsWith(q)); return cat ? `<div class="card"><span class="tag">${esc(cat[0])} · ${cat[2]}–${cat[3] || 'hoje'}</span><h3>${esc(cat[1])}</h3>${geracao(cat[0], cat[1]) ? `<p class="peca">Gerações: ${esc(geracao(cat[0], cat[1]))}</p>` : ''}<p>Ainda não há pontos de atenção específicos cadastrados para este modelo. Use o <a href="#diagnostico">diagnóstico por sintoma</a> ou veja as peças no <a href="#carro3d">carro 3D</a>.</p></div>` : '<p class="vazio">Nenhum modelo encontrado. Tente o nome sem a versão, por exemplo “Onix” ou “Strada”.</p>'; }
   return l.map((m, i) => {
     const ps = m.p.filter(p => !filtroSisMod || p.sis === filtroSisMod);
     return `<a class="card modelo" style="--i:${i}" href="#v-${m.id}"><span class="tag">${esc(m.marca)} · ${esc(m.tipo)}</span><h3>${esc(m.nome)}</h3><p class="peca">${esc(m.motor)}</p><ul class="pontos">${ps.slice(0, 3).map(p => `<li><span class="sis">${esc(p.sis)}</span>${esc(p.t)}</li>`).join('')}</ul>${ps.length > 3 ? `<p class="peca">+${ps.length - 3} pontos de atenção</p>` : ''}</a>`;
@@ -410,7 +410,7 @@ function telaVeiculo(id) {
   const hist = [...v.hist].sort((a, b) => b.data.localeCompare(a.data) || b.km - a.km);
   const nomeItem = idi => (v.itens.find(i => i.id === idi) || {}).n || idi;
   return `<section class="band faixa"><div class="in"><p class="migalha"><a href="#garagem">Minha garagem</a></p>
-  <h1>${esc(v.apelido || v.modelo)}</h1><p>${esc([v.marca, v.modelo, v.ano].filter(Boolean).join(' · '))}${v.placa ? ' · placa ' + esc(v.placa) : ''}</p>
+  <h1>${esc(v.apelido || v.modelo)}</h1><p>${esc([v.marca, v.modelo, v.ano, geracao(v.marca, v.modelo, v.ano)].filter(Boolean).join(' · '))}${v.placa ? ' · placa ' + esc(v.placa) : ''}</p>
   <div class="kmbox"><div><b>${fmtKm(v.km)}</b><span>atualizado em ${fmtData(v.kmEm)}</span></div>
   <form id="fkm" class="busca" style="margin:0"><input type="number" id="nkm" inputmode="numeric" min="0" step="1" placeholder="Nova quilometragem" aria-label="Nova quilometragem"><button class="btn">Atualizar km</button></form></div>
   <div class="acoes"><button class="btn" id="regserv">Registrar serviço</button><button class="btn sec" id="osveic">Nova ordem de serviço</button><button class="btn sec" id="editveic">Editar dados</button><button class="btn sec" id="editint">Ajustar intervalos</button><button class="btn sec perigo" id="delveic">Excluir</button></div>
@@ -539,6 +539,12 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 const campo = (id, rot, attrs = '', val = '') => `<label class="campo"><span>${rot}</span><input id="${id}" name="${id}" value="${esc(val)}" ${attrs}></label>`;
 function catModelos(marca) { const k = Object.keys(K.marcas).find(x => norm(x) === norm(marca)); return k ? K.marcas[k] : []; }
 function catAnos(marca, modelo) { const m = catModelos(marca).find(x => norm(x[0]) === norm(String(modelo).split(' ')[0]) || norm(x[0]) === norm(modelo)); if (!m) return null; const fim = m[2] || K.atual; const l = []; for (let a = fim; a >= m[1]; a--) l.push(a); return { de: m[1], ate: m[2], l }; }
+function geracao(marca, modelo, ano) {
+  const k = Object.keys(K.marcas).find(x => norm(x) === norm(marca)); const m = k && catModelos(k).find(x => norm(x[0]) === norm(String(modelo).split(' ')[0]) || norm(x[0]) === norm(modelo));
+  const g = m && (K.geracoes || {})[k + '|' + m[0]]; if (!g) return '';
+  if (!ano) return g.map(x => `${x[0]} (${x[1]}–${x[2] || 'hoje'})`).join(', ');
+  return g.filter(x => +ano >= x[1] && +ano <= (x[2] || K.atual)).map(x => x[0]).join(' ou ');
+}
 function opcoesModelo(marca) { return catModelos(marca).map(m => `<option value="${esc(m[0])}">${m[1]}–${m[2] || 'hoje'}</option>`).join(''); }
 function opcoesAno(marca, modelo) { const r = catAnos(marca, modelo); return r ? r.l.map(a => `<option value="${a}">`).join('') : ''; }
 function formVeiculo(v = {}) {
@@ -556,7 +562,10 @@ dlg.addEventListener('input', e => {
   if (e.target.id === 'fmarca') { $('#lmods').innerHTML = opcoesModelo(e.target.value); }
   if (e.target.id === 'fmarca' || e.target.id === 'fmodelo') {
     const mk = $('#fmarca').value, md = $('#fmodelo').value; $('#lanos').innerHTML = opcoesAno(mk, md);
-    const r = catAnos(mk, md); $('#dano').textContent = r ? `Vendido no Brasil de ${r.de}${r.ate ? ' a ' + r.ate : ' até hoje'} (aprox.)` : '';
+  }
+  if (['fmarca', 'fmodelo', 'fano'].includes(e.target.id)) {
+    const mk = $('#fmarca').value, md = $('#fmodelo').value, an = $('#fano').value; const r = catAnos(mk, md); const g = geracao(mk, md, an);
+    $('#dano').textContent = r ? `Vendido no Brasil de ${r.de}${r.ate ? ' a ' + r.ate : ' até hoje'} (aprox.)${g ? (an ? ' · ' + g : ' · gerações: ' + g) : ''}` : '';
   }
 });
 function cadastrar(pre = {}) {

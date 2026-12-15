@@ -1,75 +1,569 @@
 {
-"aviso": "Pontos de atenção relatados com frequência pela imprensa especializada e por reparadores. Não significa que todo carro do modelo terá o problema. Sempre consulte recalls pelo chassi no site da montadora e os boletins técnicos da marca.",
-"modelos": [
- {"id":"vw-ea111","marca":"Volkswagen","nome":"Gol, Voyage, Saveiro e Fox (motor EA111)","busca":"gol g4 g5 g6 voyage saveiro fox crossfox spacefox ea111 1.0 1.6 8v vht","tipo":"Hatch, sedã e picape","motor":"EA111 1.0 e 1.6 8V (gerações antigas)",
-  "p":[
-   {"t":"Vazamentos de óleo em juntas, retentores e selos","sis":"Motor","s":"luz-oleo","d":"Vazamento contínuo baixa o nível sem o dono perceber; em casos graves leva a falta de lubrificação. Confira nível a cada abastecimento e procure óleo na tampa de válvulas e nos retentores."},
-   {"t":"Falhas de lubrificação no 1.0 8V VHT (2008 a 2011)","sis":"Motor","s":"luz-oleo","d":"Use o óleo da especificação do manual e não atrase as trocas. Luz de óleo piscando em lenta com motor quente pede medição de pressão com manômetro."},
-   {"t":"Bobina de ignição trincada (acende a luz EPC)","sis":"Ignição e injeção","s":"motor-falhando","d":"Trincas na bobina causam falha, principalmente com umidade. Inspecione a carcaça e faça o teste de troca de cilindro."},
-   {"t":"Termostato e bomba d'água","sis":"Arrefecimento","s":"superaquecimento","d":"Falhas no sistema de arrefecimento são comuns. Teste a abertura da válvula e procure vazamento pelo furo de alívio da bomba."},
-   {"t":"Ruído de tuchos","sis":"Motor","s":"batida-motor","d":"Taque-taque persistente pede verificação de nível, especificação do óleo e pressão."},
-   {"t":"Motor de partida com desgaste precoce","sis":"Elétrica","s":"nao-gira","d":"Clique sem girar com bateria boa: meça tensão no solenoide e queda de tensão nos cabos."}
-  ]},
- {"id":"vw-ea211","marca":"Volkswagen","nome":"Polo, Virtus, T-Cross e Nivus","busca":"polo virtus t-cross tcross nivus ea211 tsi 1.0 200 tsi","tipo":"Hatch, sedã e SUV","motor":"EA211 1.0 MPI e 1.0 TSI",
-  "p":[
-   {"t":"Barulho na suspensão dianteira","sis":"Suspensão e direção","s":"suspensao-batida","d":"Ruídos em piso irregular são o relato mais comum. Inspecione bieletas, coxins dos amortecedores e buchas antes de trocar peças."},
-   {"t":"Estalos no pedal de freio","sis":"Freios","s":"freio-ruido","d":"Relatos de estalo e pancada no pedal. Verifique pinos-guia e fixação das pinças, e consulte boletins técnicos da marca."}
-  ]},
- {"id":"gm-css-prime","marca":"Chevrolet","nome":"Onix, Onix Plus, Tracker e Montana (2020 em diante)","busca":"onix plus tracker montana css prime 1.0 turbo 1.2 turbo correia banhada","tipo":"Hatch, sedã, SUV e picape","motor":"1.0 aspirado, 1.0 e 1.2 turbo (família CSS Prime)",
-  "p":[
-   {"t":"Correia de comando banhada a óleo","sis":"Motor","s":"gira-nao-pega","d":"A correia trabalha dentro do óleo. Óleo fora da especificação (para o 1.0 turbo, 5W-30 dexos1 Gen 3, API SP) ou troca atrasada degradam a correia, que pode soltar fragmentos, entupir o pescador e até romper. A GM fez ação de verificação: consulte pelo chassi."},
-   {"t":"Falha na partida a frio","sis":"Ignição e injeção","s":"partida-frio","d":"Relatos de dificuldade de partida com etanol no frio. Verifique aquecimento dos bicos, velas e sensor de temperatura."},
-   {"t":"Acúmulo de carbono e ruído no turbo","sis":"Motor","s":"fumaca","d":"Injeção direta acumula carbono nas válvulas de admissão. Ruído de assobio no turbo pede checagem de folga e de mangueiras."},
-   {"t":"Odor no ar-condicionado","sis":"Ar-condicionado","s":"ar-condicionado","d":"Cheiro forte ao ligar o ar: limpe a caixa evaporadora e troque o filtro de cabine; verifique o dreno."}
-  ]},
- {"id":"ford-3cil","marca":"Ford","nome":"Ka e Ka Sedan (2015 a 2021) e EcoSport 1.5","busca":"ka sedan ecosport 1.0 ti-vct 1.5 dragon 3 cilindros correia banhada","tipo":"Hatch, sedã e SUV","motor":"1.0 Ti-VCT e 1.5 Dragon (3 cilindros)",
-  "p":[
-   {"t":"Correia dentada banhada a óleo","sis":"Motor","s":"gira-nao-pega","d":"Use exatamente o óleo e a norma Ford do manual (Ka 1.0: 5W-20 WSS-M2C948-B, entre outras aprovadas). Óleo errado degrada a correia e pode causar rompimento com dano grave."},
-   {"t":"Disponibilidade de peças","sis":"Motor","s":"","d":"Com o fim da produção da Ford no Brasil, confirme prazo de peças antes de abrir motor ou câmbio."}
-  ]},
- {"id":"ford-powershift","marca":"Ford","nome":"Fiesta, Focus e EcoSport com câmbio PowerShift (2013 a 2017)","busca":"fiesta focus ecosport powershift automatico dupla embreagem tranco","tipo":"Hatch, sedã e SUV","motor":"Câmbio automatizado de dupla embreagem PowerShift",
-  "p":[
-   {"t":"Trancos, trepidação e superaquecimento do câmbio","sis":"Transmissão","s":"embreagem","d":"Retentores desgastados contaminam a embreagem a seco com óleo, gerando trepidação. Leia códigos do módulo do câmbio e verifique se as atualizações e recalls da Ford foram feitos."},
-   {"t":"Falhas eletrônicas e travamentos","sis":"Transmissão","s":"embreagem","d":"Verifique alimentação e aterramento do módulo do câmbio antes de condenar peças; faça os reaprendizados por scanner após reparo."}
-  ]},
- {"id":"fiat-firefly","marca":"Fiat","nome":"Argo, Cronos, Mobi, Strada, Pulse e Uno (motor Firefly)","busca":"argo cronos mobi strada pulse uno firefly 1.0 1.3 3 cilindros","tipo":"Hatch, sedã, SUV e picape","motor":"Firefly 1.0 (3 cilindros) e 1.3 (4 cilindros)",
-  "p":[
-   {"t":"Membrana da válvula PCV rompida (1.0)","sis":"Motor","s":"fumaca","d":"Sintomas: assobio, cheiro de óleo queimado, fumaça e lenta irregular. Teste o vácuo no respiro e a membrana."},
-   {"t":"Vazamento de líquido de arrefecimento (1.3)","sis":"Arrefecimento","s":"superaquecimento","d":"Relatado inclusive em carros novos. Faça teste de pressão e procure marcas em conexões e na carcaça da válvula."},
-   {"t":"Bomba de combustível (Strada 1.0 turbo e 1.3)","sis":"Emissões e combustível","s":"gira-nao-pega","d":"Motor que morre ou não pega: meça pressão e vazão de combustível e verifique recall pelo chassi."}
-  ]},
- {"id":"fiat-fire-dualogic","marca":"Fiat","nome":"Palio, Uno, Siena, Strada, Idea e Punto (motor Fire e câmbio Dualogic)","busca":"palio uno siena grand siena strada idea punto linea fire 1.0 1.4 evo dualogic automatizado","tipo":"Hatch, sedã e picape","motor":"Fire 1.0 e 1.4; câmbio automatizado Dualogic",
-  "p":[
-   {"t":"Câmbio Dualogic: atuador, bomba hidráulica e embreagem","sis":"Transmissão","s":"embreagem","d":"Trancos, demora para engatar ou mensagem de falha no painel. Verifique nível e estado do fluido do sistema hidráulico, a bomba, sensores de posição e faça a calibração por scanner após qualquer reparo."},
-   {"t":"Partida a frio com etanol","sis":"Ignição e injeção","s":"partida-frio","d":"Nos flex com tanquinho, confira reservatório, bomba e mangueiras do sistema de partida a frio."},
-   {"t":"Junta homocinética e coifas","sis":"Transmissão","s":"estalo-curva","d":"Estalo em curva ao acelerar: inspecione as coifas a cada troca de óleo."}
-  ]},
- {"id":"hyundai-kappa","marca":"Hyundai","nome":"HB20, HB20S e Creta (motor Kappa 1.0)","busca":"hb20 hb20s creta kappa 1.0 tgdi turbo 3 cilindros","tipo":"Hatch, sedã e SUV","motor":"Kappa 1.0 aspirado e 1.0 TGDI",
-  "p":[
-   {"t":"Injetores, bobinas e velas com baixa quilometragem","sis":"Ignição e injeção","s":"motor-falhando","d":"Falhas de combustão no HB20 1.0. Leia o contador de falhas por cilindro e faça os testes de troca de bobina e vela."},
-   {"t":"Perda de potência e desligamento (1.0 TGDI)","sis":"Ignição e injeção","s":"motor-falhando","d":"Relatos ligados aos injetores e à qualidade do combustível. Leia códigos, verifique pressão de alta e consulte boletins e recalls."},
-   {"t":"Cabeçote: superaquecimento e vazamento de arrefecimento","sis":"Arrefecimento","s":"superaquecimento","d":"Relatos de vazamento pela junta e empenamento em casos de superaquecimento. Faça teste de pressão e de CO₂ no líquido."}
-  ]},
- {"id":"jeep-at6","marca":"Jeep","nome":"Renegade e Compass flex com câmbio AT6 (até 2018)","busca":"renegade compass 1.8 2.0 flex at6 automatico trocador de calor","tipo":"SUV","motor":"1.8 e 2.0 flex, câmbio automático de 6 marchas",
-  "p":[
-   {"t":"Trocador de calor do câmbio misturando óleo e arrefecimento","sis":"Transmissão","s":"superaquecimento","d":"Óleo do câmbio com aspecto leitoso ou líquido do radiador contaminado. Pode superaquecer e danificar o câmbio. Inspecione os dois fluidos; modelos mais novos tiveram a correção."}
-  ]},
- {"id":"psa-206-c3","marca":"Peugeot e Citroën","nome":"Peugeot 206 e Citroën C3 (primeira geração)","busca":"peugeot 206 207 citroen c3 1.4 tu3 suspensao","tipo":"Hatch","motor":"1.4 e outros",
-  "p":[
-   {"t":"Desgaste rápido da suspensão","sis":"Suspensão e direção","s":"suspensao-batida","d":"Buchas, bieletas e bandejas. Inspecione a cada revisão e use peças de qualidade."},
-   {"t":"Arrefecimento e cabeçote (1.4)","sis":"Arrefecimento","s":"superaquecimento","d":"Falhas no arrefecimento levam a dano no cabeçote. Teste pressão, ventoinha e válvula termostática."}
-  ]},
- {"id":"peugeot-puretech","marca":"Peugeot","nome":"208 1.2 PureTech","busca":"peugeot 208 1.2 puretech 3 cilindros correia banhada","tipo":"Hatch","motor":"1.2 PureTech (3 cilindros)",
-  "p":[
-   {"t":"Correia dentada banhada a óleo","sis":"Motor","s":"gira-nao-pega","d":"Use o óleo indicado no manual (0W-30 da especificação Stellantis). Óleo errado acelera a degradação da correia."}
-  ]},
- {"id":"vw-dsg","marca":"Volkswagen","nome":"Golf, Jetta e Audi A3 com câmbio DSG de 7 marchas","busca":"golf jetta passat audi a3 a1 dsg dq200 7 marchas dupla embreagem","tipo":"Hatch e sedã","motor":"Câmbio DSG DQ200 (dupla embreagem a seco)",
-  "p":[
-   {"t":"Mecatrônica, trancos e desgaste de embreagem","sis":"Transmissão","s":"embreagem","d":"Leia códigos do câmbio, verifique atualizações e recalls da marca e faça a adaptação das embreagens por scanner depois de reparos."}
-  ]},
- {"id":"renault-kwid","marca":"Renault","nome":"Kwid","busca":"kwid 1.0 sce","tipo":"Hatch","motor":"1.0 SCe (3 cilindros)",
-  "p":[
-   {"t":"Direção e itens de segurança: verificar recalls","sis":"Segurança","s":"","d":"Há relatos envolvendo a coluna de direção e a fechadura do porta-malas. Consulte recalls pelo chassi no site da Renault antes de liberar o carro."}
-  ]}
-]
+ "aviso": "Pontos de atenção relatados com frequência pela imprensa especializada e por reparadores. Não significa que todo carro do modelo terá o problema. Sempre consulte recalls pelo chassi no site da montadora e os boletins técnicos da marca.",
+ "modelos": [
+  {
+   "id": "vw-ea111",
+   "marca": "Volkswagen",
+   "nome": "Gol, Voyage, Saveiro e Fox (motor EA111)",
+   "busca": "gol g4 g5 g6 voyage saveiro fox crossfox spacefox ea111 1.0 1.6 8v vht",
+   "tipo": "Hatch, sedã e picape",
+   "motor": "EA111 1.0 e 1.6 8V (gerações antigas)",
+   "p": [
+    {
+     "t": "Vazamentos de óleo em juntas, retentores e selos",
+     "sis": "Motor",
+     "s": "luz-oleo",
+     "d": "Vazamento contínuo baixa o nível sem o dono perceber; em casos graves leva a falta de lubrificação. Confira nível a cada abastecimento e procure óleo na tampa de válvulas e nos retentores."
+    },
+    {
+     "t": "Falhas de lubrificação no 1.0 8V VHT (2008 a 2011)",
+     "sis": "Motor",
+     "s": "luz-oleo",
+     "d": "Use o óleo da especificação do manual e não atrase as trocas. Luz de óleo piscando em lenta com motor quente pede medição de pressão com manômetro."
+    },
+    {
+     "t": "Bobina de ignição trincada (acende a luz EPC)",
+     "sis": "Ignição e injeção",
+     "s": "motor-falhando",
+     "d": "Trincas na bobina causam falha, principalmente com umidade. Inspecione a carcaça e faça o teste de troca de cilindro."
+    },
+    {
+     "t": "Termostato e bomba d'água",
+     "sis": "Arrefecimento",
+     "s": "superaquecimento",
+     "d": "Falhas no sistema de arrefecimento são comuns. Teste a abertura da válvula e procure vazamento pelo furo de alívio da bomba."
+    },
+    {
+     "t": "Ruído de tuchos",
+     "sis": "Motor",
+     "s": "batida-motor",
+     "d": "Taque-taque persistente pede verificação de nível, especificação do óleo e pressão."
+    },
+    {
+     "t": "Motor de partida com desgaste precoce",
+     "sis": "Elétrica",
+     "s": "nao-gira",
+     "d": "Clique sem girar com bateria boa: meça tensão no solenoide e queda de tensão nos cabos."
+    }
+   ]
+  },
+  {
+   "id": "vw-ea211",
+   "marca": "Volkswagen",
+   "nome": "Polo, Virtus, T-Cross e Nivus",
+   "busca": "polo virtus t-cross tcross nivus ea211 tsi 1.0 200 tsi",
+   "tipo": "Hatch, sedã e SUV",
+   "motor": "EA211 1.0 MPI e 1.0 TSI",
+   "p": [
+    {
+     "t": "Barulho na suspensão dianteira",
+     "sis": "Suspensão e direção",
+     "s": "suspensao-batida",
+     "d": "Ruídos em piso irregular são o relato mais comum. Inspecione bieletas, coxins dos amortecedores e buchas antes de trocar peças."
+    },
+    {
+     "t": "Estalos no pedal de freio",
+     "sis": "Freios",
+     "s": "freio-ruido",
+     "d": "Relatos de estalo e pancada no pedal. Verifique pinos-guia e fixação das pinças, e consulte boletins técnicos da marca."
+    }
+   ]
+  },
+  {
+   "id": "gm-css-prime",
+   "marca": "Chevrolet",
+   "nome": "Onix, Onix Plus, Tracker e Montana (2020 em diante)",
+   "busca": "onix plus tracker montana css prime 1.0 turbo 1.2 turbo correia banhada",
+   "tipo": "Hatch, sedã, SUV e picape",
+   "motor": "1.0 aspirado, 1.0 e 1.2 turbo (família CSS Prime)",
+   "p": [
+    {
+     "t": "Correia de comando banhada a óleo",
+     "sis": "Motor",
+     "s": "gira-nao-pega",
+     "d": "A correia trabalha dentro do óleo. Óleo fora da especificação (para o 1.0 turbo, 5W-30 dexos1 Gen 3, API SP) ou troca atrasada degradam a correia, que pode soltar fragmentos, entupir o pescador e até romper. A GM fez ação de verificação: consulte pelo chassi."
+    },
+    {
+     "t": "Falha na partida a frio",
+     "sis": "Ignição e injeção",
+     "s": "partida-frio",
+     "d": "Relatos de dificuldade de partida com etanol no frio. Verifique aquecimento dos bicos, velas e sensor de temperatura."
+    },
+    {
+     "t": "Acúmulo de carbono e ruído no turbo",
+     "sis": "Motor",
+     "s": "fumaca",
+     "d": "Injeção direta acumula carbono nas válvulas de admissão. Ruído de assobio no turbo pede checagem de folga e de mangueiras."
+    },
+    {
+     "t": "Odor no ar-condicionado",
+     "sis": "Ar-condicionado",
+     "s": "ar-condicionado",
+     "d": "Cheiro forte ao ligar o ar: limpe a caixa evaporadora e troque o filtro de cabine; verifique o dreno."
+    }
+   ]
+  },
+  {
+   "id": "ford-3cil",
+   "marca": "Ford",
+   "nome": "Ka e Ka Sedan (2015 a 2021) e EcoSport 1.5",
+   "busca": "ka sedan ecosport 1.0 ti-vct 1.5 dragon 3 cilindros correia banhada",
+   "tipo": "Hatch, sedã e SUV",
+   "motor": "1.0 Ti-VCT e 1.5 Dragon (3 cilindros)",
+   "p": [
+    {
+     "t": "Correia dentada banhada a óleo",
+     "sis": "Motor",
+     "s": "gira-nao-pega",
+     "d": "Use exatamente o óleo e a norma Ford do manual (Ka 1.0: 5W-20 WSS-M2C948-B, entre outras aprovadas). Óleo errado degrada a correia e pode causar rompimento com dano grave."
+    },
+    {
+     "t": "Disponibilidade de peças",
+     "sis": "Motor",
+     "s": "",
+     "d": "Com o fim da produção da Ford no Brasil, confirme prazo de peças antes de abrir motor ou câmbio."
+    }
+   ]
+  },
+  {
+   "id": "ford-powershift",
+   "marca": "Ford",
+   "nome": "Fiesta, Focus e EcoSport com câmbio PowerShift (2013 a 2017)",
+   "busca": "fiesta focus ecosport powershift automatico dupla embreagem tranco",
+   "tipo": "Hatch, sedã e SUV",
+   "motor": "Câmbio automatizado de dupla embreagem PowerShift",
+   "p": [
+    {
+     "t": "Trancos, trepidação e superaquecimento do câmbio",
+     "sis": "Transmissão",
+     "s": "embreagem",
+     "d": "Retentores desgastados contaminam a embreagem a seco com óleo, gerando trepidação. Leia códigos do módulo do câmbio e verifique se as atualizações e recalls da Ford foram feitos."
+    },
+    {
+     "t": "Falhas eletrônicas e travamentos",
+     "sis": "Transmissão",
+     "s": "embreagem",
+     "d": "Verifique alimentação e aterramento do módulo do câmbio antes de condenar peças; faça os reaprendizados por scanner após reparo."
+    }
+   ]
+  },
+  {
+   "id": "fiat-firefly",
+   "marca": "Fiat",
+   "nome": "Argo, Cronos, Mobi, Strada, Pulse e Uno (motor Firefly)",
+   "busca": "argo cronos mobi strada pulse uno firefly 1.0 1.3 3 cilindros",
+   "tipo": "Hatch, sedã, SUV e picape",
+   "motor": "Firefly 1.0 (3 cilindros) e 1.3 (4 cilindros)",
+   "p": [
+    {
+     "t": "Membrana da válvula PCV rompida (1.0)",
+     "sis": "Motor",
+     "s": "fumaca",
+     "d": "Sintomas: assobio, cheiro de óleo queimado, fumaça e lenta irregular. Teste o vácuo no respiro e a membrana."
+    },
+    {
+     "t": "Vazamento de líquido de arrefecimento (1.3)",
+     "sis": "Arrefecimento",
+     "s": "superaquecimento",
+     "d": "Relatado inclusive em carros novos. Faça teste de pressão e procure marcas em conexões e na carcaça da válvula."
+    },
+    {
+     "t": "Bomba de combustível (Strada 1.0 turbo e 1.3)",
+     "sis": "Emissões e combustível",
+     "s": "gira-nao-pega",
+     "d": "Motor que morre ou não pega: meça pressão e vazão de combustível e verifique recall pelo chassi."
+    }
+   ]
+  },
+  {
+   "id": "fiat-fire-dualogic",
+   "marca": "Fiat",
+   "nome": "Palio, Uno, Siena, Strada, Idea e Punto (motor Fire e câmbio Dualogic)",
+   "busca": "palio uno siena grand siena strada idea punto linea fire 1.0 1.4 evo dualogic automatizado",
+   "tipo": "Hatch, sedã e picape",
+   "motor": "Fire 1.0 e 1.4; câmbio automatizado Dualogic",
+   "p": [
+    {
+     "t": "Câmbio Dualogic: atuador, bomba hidráulica e embreagem",
+     "sis": "Transmissão",
+     "s": "embreagem",
+     "d": "Trancos, demora para engatar ou mensagem de falha no painel. Verifique nível e estado do fluido do sistema hidráulico, a bomba, sensores de posição e faça a calibração por scanner após qualquer reparo."
+    },
+    {
+     "t": "Partida a frio com etanol",
+     "sis": "Ignição e injeção",
+     "s": "partida-frio",
+     "d": "Nos flex com tanquinho, confira reservatório, bomba e mangueiras do sistema de partida a frio."
+    },
+    {
+     "t": "Junta homocinética e coifas",
+     "sis": "Transmissão",
+     "s": "estalo-curva",
+     "d": "Estalo em curva ao acelerar: inspecione as coifas a cada troca de óleo."
+    }
+   ]
+  },
+  {
+   "id": "hyundai-kappa",
+   "marca": "Hyundai",
+   "nome": "HB20, HB20S e Creta (motor Kappa 1.0)",
+   "busca": "hb20 hb20s creta kappa 1.0 tgdi turbo 3 cilindros",
+   "tipo": "Hatch, sedã e SUV",
+   "motor": "Kappa 1.0 aspirado e 1.0 TGDI",
+   "p": [
+    {
+     "t": "Injetores, bobinas e velas com baixa quilometragem",
+     "sis": "Ignição e injeção",
+     "s": "motor-falhando",
+     "d": "Falhas de combustão no HB20 1.0. Leia o contador de falhas por cilindro e faça os testes de troca de bobina e vela."
+    },
+    {
+     "t": "Perda de potência e desligamento (1.0 TGDI)",
+     "sis": "Ignição e injeção",
+     "s": "motor-falhando",
+     "d": "Relatos ligados aos injetores e à qualidade do combustível. Leia códigos, verifique pressão de alta e consulte boletins e recalls."
+    },
+    {
+     "t": "Cabeçote: superaquecimento e vazamento de arrefecimento",
+     "sis": "Arrefecimento",
+     "s": "superaquecimento",
+     "d": "Relatos de vazamento pela junta e empenamento em casos de superaquecimento. Faça teste de pressão e de CO₂ no líquido."
+    }
+   ]
+  },
+  {
+   "id": "jeep-at6",
+   "marca": "Jeep",
+   "nome": "Renegade e Compass flex com câmbio AT6 (até 2018)",
+   "busca": "renegade compass 1.8 2.0 flex at6 automatico trocador de calor",
+   "tipo": "SUV",
+   "motor": "1.8 e 2.0 flex, câmbio automático de 6 marchas",
+   "p": [
+    {
+     "t": "Trocador de calor do câmbio misturando óleo e arrefecimento",
+     "sis": "Transmissão",
+     "s": "superaquecimento",
+     "d": "Óleo do câmbio com aspecto leitoso ou líquido do radiador contaminado. Pode superaquecer e danificar o câmbio. Inspecione os dois fluidos; modelos mais novos tiveram a correção."
+    }
+   ]
+  },
+  {
+   "id": "psa-206-c3",
+   "marca": "Peugeot e Citroën",
+   "nome": "Peugeot 206 e Citroën C3 (primeira geração)",
+   "busca": "peugeot 206 207 citroen c3 1.4 tu3 suspensao",
+   "tipo": "Hatch",
+   "motor": "1.4 e outros",
+   "p": [
+    {
+     "t": "Desgaste rápido da suspensão",
+     "sis": "Suspensão e direção",
+     "s": "suspensao-batida",
+     "d": "Buchas, bieletas e bandejas. Inspecione a cada revisão e use peças de qualidade."
+    },
+    {
+     "t": "Arrefecimento e cabeçote (1.4)",
+     "sis": "Arrefecimento",
+     "s": "superaquecimento",
+     "d": "Falhas no arrefecimento levam a dano no cabeçote. Teste pressão, ventoinha e válvula termostática."
+    }
+   ]
+  },
+  {
+   "id": "peugeot-puretech",
+   "marca": "Peugeot",
+   "nome": "208 1.2 PureTech",
+   "busca": "peugeot 208 1.2 puretech 3 cilindros correia banhada",
+   "tipo": "Hatch",
+   "motor": "1.2 PureTech (3 cilindros)",
+   "p": [
+    {
+     "t": "Correia dentada banhada a óleo",
+     "sis": "Motor",
+     "s": "gira-nao-pega",
+     "d": "Use o óleo indicado no manual (0W-30 da especificação Stellantis). Óleo errado acelera a degradação da correia."
+    }
+   ]
+  },
+  {
+   "id": "vw-dsg",
+   "marca": "Volkswagen",
+   "nome": "Golf, Jetta e Audi A3 com câmbio DSG de 7 marchas",
+   "busca": "golf jetta passat audi a3 a1 dsg dq200 7 marchas dupla embreagem",
+   "tipo": "Hatch e sedã",
+   "motor": "Câmbio DSG DQ200 (dupla embreagem a seco)",
+   "p": [
+    {
+     "t": "Mecatrônica, trancos e desgaste de embreagem",
+     "sis": "Transmissão",
+     "s": "embreagem",
+     "d": "Leia códigos do câmbio, verifique atualizações e recalls da marca e faça a adaptação das embreagens por scanner depois de reparos."
+    }
+   ]
+  },
+  {
+   "id": "renault-kwid",
+   "marca": "Renault",
+   "nome": "Kwid",
+   "busca": "kwid 1.0 sce",
+   "tipo": "Hatch",
+   "motor": "1.0 SCe (3 cilindros)",
+   "p": [
+    {
+     "t": "Direção e itens de segurança: verificar recalls",
+     "sis": "Segurança",
+     "s": "",
+     "d": "Há relatos envolvendo a coluna de direção e a fechadura do porta-malas. Consulte recalls pelo chassi no site da Renault antes de liberar o carro."
+    }
+   ]
+  },
+  {
+   "id": "toyota-corolla",
+   "marca": "Toyota",
+   "nome": "Corolla (1.8 e 2.0, gerações 2003 a 2014)",
+   "busca": "corolla xei gli seg 1.8 2.0 16v automatico",
+   "tipo": "Sedã",
+   "motor": "1.8 16V e 2.0 16V; câmbio manual e automático",
+   "p": [
+    {
+     "t": "Buchas da suspensão dianteira",
+     "sis": "Suspensão e direção",
+     "s": "suspensao-batida",
+     "d": "A manutenção mais comum citada por reparadores, junto com discos e pastilhas dianteiros. Estalos podem vir de bucha da bandeja montada torta."
+    },
+    {
+     "t": "Borra de óleo e superaquecimento",
+     "sis": "Motor",
+     "s": "superaquecimento",
+     "d": "Trocas de óleo atrasadas formam borra; nível baixo de arrefecimento já levou a retífica de cabeçote. Confira nível e histórico de trocas."
+    },
+    {
+     "t": "Carbonização dos bicos e blow-by",
+     "sis": "Ignição e injeção",
+     "s": "motor-falhando",
+     "d": "A partir de cerca de 60.000 km: bicos carbonizados, vedação do coletor de admissão e passagem de óleo pelo respiro."
+    },
+    {
+     "t": "Ruído em curva no câmbio automático (satélites)",
+     "sis": "Transmissão",
+     "s": "estalo-curva",
+     "d": "Desgaste das engrenagens satélites e planetárias do diferencial. Reparadores associam a nível errado de fluido e a balancear roda com o carro suspenso de um lado só."
+    },
+    {
+     "t": "Ar-condicionado (2003 a 2007)",
+     "sis": "Ar-condicionado",
+     "s": "ar-condicionado",
+     "d": "Vazamento no selo do eixo do compressor, fio da bobina rompido e evaporador com corrosão, em geral acima de 80 mil km."
+    }
+   ]
+  },
+  {
+   "id": "honda-civic-8",
+   "marca": "Honda",
+   "nome": "Civic 1.8 (New Civic, 2007 a 2011)",
+   "busca": "new civic 1.8 16v lxs exs",
+   "tipo": "Sedã",
+   "motor": "1.8 16V i-VTEC",
+   "p": [
+    {
+     "t": "Buchas inferiores dos amortecedores traseiros",
+     "sis": "Suspensão e direção",
+     "s": "suspensao-batida",
+     "d": "Desgaste prematuro mesmo com baixa quilometragem. Também são comuns buchas de bandeja, kit de amortecedor e bieletas na dianteira."
+    },
+    {
+     "t": "Tulipas e trizetas dos semieixos",
+     "sis": "Transmissão",
+     "s": "estalo-curva",
+     "d": "Desgaste causa vibração ao acelerar, que some ao tirar o pé."
+    },
+    {
+     "t": "Rosca de fixação do filtro de óleo",
+     "sis": "Motor",
+     "s": "luz-oleo",
+     "d": "Risco de vazamento depois da troca; com a rosca danificada, pode ser preciso trocar o cárter. Aperte o filtro só com a mão."
+    },
+    {
+     "t": "Tensor hidráulico da correia de acessórios",
+     "sis": "Motor",
+     "s": "correia-chiado",
+     "d": "O tensor perde pressão, a correia fica frouxa e faz ruído."
+    },
+    {
+     "t": "Bobinas e bicos travando",
+     "sis": "Ignição e injeção",
+     "s": "motor-falhando",
+     "d": "Falhas de bobina e bicos travados por filtro interno ressecado; o sensor de nível de combustível também é citado."
+    }
+   ]
+  },
+  {
+   "id": "nissan-kicks",
+   "marca": "Nissan",
+   "nome": "Kicks (primeira geração)",
+   "busca": "kicks 1.6 cvt",
+   "tipo": "SUV",
+   "motor": "1.6 16V, câmbio manual e CVT",
+   "p": [
+    {
+     "t": "Módulo do ABS (principalmente 2016 a 2019)",
+     "sis": "Freios",
+     "s": "luz-abs",
+     "d": "O problema mais citado. Leia os códigos do módulo ABS antes de trocar sensores e consulte recall pelo chassi."
+    },
+    {
+     "t": "Folga e trepidação na caixa de direção",
+     "sis": "Suspensão e direção",
+     "s": "direcao-pesada",
+     "d": "Relatos inclusive em carros com baixa quilometragem."
+    },
+    {
+     "t": "Evaporador do ar-condicionado (até 2022)",
+     "sis": "Ar-condicionado",
+     "s": "ar-condicionado",
+     "d": "Falhas e vazamento no evaporador; confirme com detector de vazamento ou corante."
+    },
+    {
+     "t": "Trinca no eixo traseiro",
+     "sis": "Suspensão e direção",
+     "s": "suspensao-batida",
+     "d": "Inspecione o eixo de torção traseiro com o carro no elevador, principalmente perto das fixações."
+    }
+   ]
+  },
+  {
+   "id": "toyota-hilux-8",
+   "marca": "Toyota",
+   "nome": "Hilux diesel (8ª geração, desde 2016)",
+   "busca": "hilux sw4 2.8 diesel 8 geracao",
+   "tipo": "Picape e SUV",
+   "motor": "2.8 turbodiesel",
+   "p": [
+    {
+     "t": "Discos de freio dianteiros empenando",
+     "sis": "Freios",
+     "s": "vibracao-volante",
+     "d": "O defeito mais relatado. Meça o batimento do disco e verifique pinças e torque das rodas."
+    },
+    {
+     "t": "Bicos e bomba injetora",
+     "sis": "Ignição e injeção",
+     "s": "motor-falhando",
+     "d": "Perda de potência associada a bicos e bomba. Diesel contaminado e filtro com água aceleram o problema: drene o separador de água e use filtro original."
+    }
+   ]
+  },
+  {
+   "id": "fiat-toro-diesel",
+   "marca": "Fiat",
+   "nome": "Toro diesel",
+   "busca": "toro 2.0 diesel multijet ranch volcano",
+   "tipo": "Picape",
+   "motor": "2.0 turbodiesel",
+   "p": [
+    {
+     "t": "Mensagem de verificar motor",
+     "sis": "Emissões e combustível",
+     "s": "luz-injecao",
+     "d": "Causas citadas: sensores de emissões, injeção e controle de emissões. Leia os códigos e verifique os sistemas de pós-tratamento."
+    },
+    {
+     "t": "Nível de óleo baixando",
+     "sis": "Motor",
+     "s": "luz-oleo",
+     "d": "Vazamentos ou consumo de óleo. Confira nível com frequência e procure vazamentos no turbo e nas juntas."
+    },
+    {
+     "t": "Ar-condicionado com resfriamento fraco",
+     "sis": "Ar-condicionado",
+     "s": "ar-condicionado",
+     "d": "Relatos de que o problema volta depois do reparo. Meça as pressões e procure vazamentos."
+    }
+   ]
+  },
+  {
+   "id": "renault-sandero",
+   "marca": "Renault",
+   "nome": "Sandero, Logan e Stepway (segunda geração)",
+   "busca": "sandero logan stepway 1.0 1.6 sce easy r easyr",
+   "tipo": "Hatch e sedã",
+   "motor": "1.0 e 1.6; câmbio manual, Easy'R e CVT",
+   "p": [
+    {
+     "t": "Vazamento de óleo pela junta da tampa do cabeçote",
+     "sis": "Motor",
+     "s": "luz-oleo",
+     "d": "O defeito mais citado; há também relatos de consumo de óleo em carros com menos de três anos."
+    },
+    {
+     "t": "Freios com ruído e trepidação",
+     "sis": "Freios",
+     "s": "freio-ruido",
+     "d": "Desgaste desigual das pastilhas pode danificar o disco; trepidação também nos freios traseiros."
+    },
+    {
+     "t": "Embreagem com vibração e trocas precoces",
+     "sis": "Transmissão",
+     "s": "embreagem",
+     "d": "Vibrações e ruídos no pedal, inclusive com baixa quilometragem."
+    },
+    {
+     "t": "Câmbio automatizado Easy'R",
+     "sis": "Transmissão",
+     "s": "embreagem",
+     "d": "Dificuldade de engate e vibração ao engatar a ré. Verifique atuador, fluido e calibração por scanner."
+    }
+   ]
+  },
+  {
+   "id": "renault-duster",
+   "marca": "Renault",
+   "nome": "Duster (primeira geração)",
+   "busca": "duster oroch 1.6 2.0 16v",
+   "tipo": "SUV e picape",
+   "motor": "1.6 e 2.0 16V",
+   "p": [
+    {
+     "t": "Amortecedores com desgaste precoce",
+     "sis": "Suspensão e direção",
+     "s": "suspensao-batida",
+     "d": "Relatos de desgaste antes de 20.000 km. Inspecione também as fixações da suspensão traseira."
+    },
+    {
+     "t": "Bomba d'água e tensionadores",
+     "sis": "Arrefecimento",
+     "s": "superaquecimento",
+     "d": "Vazamento na bomba e ruído nos tensionadores perto da troca da correia de distribuição, a partir de cerca de 50.000 km."
+    },
+    {
+     "t": "Haste do pedal de embreagem empenada",
+     "sis": "Transmissão",
+     "s": "embreagem",
+     "d": "Causa estalos; se não for corrigida, pode quebrar e impedir as trocas de marcha."
+    }
+   ]
+  },
+  {
+   "id": "honda-fit",
+   "marca": "Honda",
+   "nome": "Fit",
+   "busca": "fit 1.4 1.5 cvt automatico",
+   "tipo": "Hatch",
+   "motor": "1.4 e 1.5; câmbio manual, automático e CVT",
+   "p": [
+    {
+     "t": "Câmbio CVT (mais queixas em 2016 e 2017)",
+     "sis": "Transmissão",
+     "s": "embreagem",
+     "d": "Barulho, perda de força e parada súbita; há caso de correia do CVT rompida. Troque o fluido CVT no prazo e com o fluido especificado."
+    },
+    {
+     "t": "Trinca no eixo traseiro",
+     "sis": "Suspensão e direção",
+     "s": "suspensao-batida",
+     "d": "Relatos de trinca em unidades como o 2010. Inspecione o eixo com o carro no elevador."
+    }
+   ]
+  }
+ ]
 }
