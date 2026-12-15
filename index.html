@@ -24,14 +24,18 @@
     <a href="#diagnostico" style="--i:0"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>Diagnóstico</a>
     <a href="#modelos" style="--i:1"><svg viewBox="0 0 24 24"><path d="M3 15h18v-3l-3-1-3-4H8l-3 4-2 1z"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></svg>Modelos</a>
     <a href="#carro3d" style="--i:2"><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>Carro 3D</a>
-    <a href="#garagem" style="--i:3"><svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6v10H3z"/><path d="M7 20v-6h10v6"/></svg>Minha garagem</a>
-    <a href="#ordens" style="--i:4"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Ordens de serviço</a>
-    <a href="#obd" style="--i:5"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h2M11 11h2M15 11h2M9 14h6"/></svg>Códigos OBD-II</a>
-    <a href="#modulos" style="--i:6"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Módulos</a>
-    <a href="#procedimentos" style="--i:7"><svg viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 0-2-2z"/></svg>Desmontar e montar</a>
-    <a href="#manuais" style="--i:8"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Manuais</a>
-    <a href="#glossario" style="--i:9"><svg viewBox="0 0 24 24"><path d="M6 19V5h8a4 4 0 0 1 0 8H6"/></svg>Glossário</a>
-    <a href="#duvidas" style="--i:10"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Tira-dúvidas</a>
+    <a href="#eletrica" style="--i:3"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>Elétrica</a>
+    <a href="#garagem" style="--i:4"><svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6v10H3z"/><path d="M7 20v-6h10v6"/></svg>Minha garagem</a>
+    <a href="#ordens" style="--i:5"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Ordens de serviço</a>
+    <a href="#obd" style="--i:6"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h2M11 11h2M15 11h2M9 14h6"/></svg>Códigos OBD-II</a>
+    <div class="mais" id="mais"><button class="maisbtn" id="maisbtn" type="button" aria-expanded="false" aria-controls="maislista"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais<svg class="seta-m" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
+      <div class="maislista" id="maislista">
+        <a href="#modulos" style="--i:7"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Módulos</a>
+        <a href="#procedimentos" style="--i:8"><svg viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9a4 4 0 0 0-2-2z"/></svg>Desmontar e montar</a>
+        <a href="#manuais" style="--i:9"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Manuais</a>
+        <a href="#glossario" style="--i:10"><svg viewBox="0 0 24 24"><path d="M6 19V5h8a4 4 0 0 1 0 8H6"/></svg>Glossário</a>
+        <a href="#duvidas" style="--i:11"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Tira-dúvidas</a>
+      </div></div>
     <span id="ind" aria-hidden="true"></span>
   </nav>
   <div class="veu" id="veu"></div>
@@ -43,6 +47,7 @@
   <p>Referência de estudo e consulta. Confirme sempre especificações, torques e procedimentos no manual do fabricante para o modelo e ano exatos.</p>
 </footer>
 <script src="obd.js"></script>
+<script src="eletrica.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

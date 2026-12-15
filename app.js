@@ -90,6 +90,7 @@ function telaInicio() {
   const secoes = [
     ['#modelos', 'Problemas por modelo', 'Pesquise o carro e veja os pontos de atenção mais relatados da frota brasileira.'],
     ['#carro3d', 'Carro 3D', 'Toque numa peça e veja onde fica, como funciona e o que acontece quando falha.'],
+    ['#eletrica', 'Diagramas elétricos', 'Partida, bomba, ventoinha e carga animados: meça com o multímetro virtual e ache defeitos.'],
     ['#garagem', 'Minha garagem', 'Cadastre veículos e acompanhe revisões por km e por tempo.'],
     ['#ordens', 'Ordens de serviço', 'Orçamentos e ordens de serviço com peças, mão de obra, PDF e envio por WhatsApp.'],
     ['#diagnostico', 'Diagnóstico por sintoma', 'Barulho, luz no painel ou comportamento: causas mecânicas e elétricas ordenadas, com testes.'],
@@ -149,6 +150,7 @@ function telaSintoma(id) {
     <button class="btn sec copiar" id="copiar">Copiar roteiro de testes</button> <span id="copok" class="peca" role="status"></span>
   </div><aside>
     ${D.componentes.some(c => c.s.includes(id)) ? `<div class="ver3d"><h3>Ver no carro 3D</h3><div class="chips">${D.componentes.filter(c => c.s.includes(id)).map(c => `<a class="chip" href="#c-${c.id}">${esc(c.n)}</a>`).join('')}</div></div>` : ''}
+    ${CIRC_SINT[id] ? `<div class="ver3d"><h3>Circuito elétrico</h3><p><a class="seta" href="#e-${CIRC_SINT[id]}">Ver o diagrama animado: ${esc(Eletrica.C[CIRC_SINT[id]].n)}</a></p></div>` : ''}
     <div class="aprenda"><h3>Entenda</h3><p>${esc(s.a)}</p>${m ? `<p><a href="#m-${m.id}">Estudar o módulo ${esc(m.t)}</a></p>` : ''}</div>
     ${cods.length ? `<h3 style="margin-top:20px">Códigos relacionados</h3><p>${cods.map(o => `<a href="#obd-${o[0]}">${o[0]}</a>`).join(' · ')}</p>` : ''}
     ${pr.length ? `<h3 style="margin-top:20px">Procedimentos do sistema</h3><ul>${pr.map(p => `<li><a href="#p-${p.id}">${esc(p.t)}</a></li>`).join('')}</ul>` : ''}
@@ -284,6 +286,7 @@ function montaIndice() {
     ...C.modulos.map(m => ({ tipo: 'Módulo', t: m.t, href: '#m-' + m.id, r: m.d, a: norm(m.t), b: norm(m.d), c: norm(m.txt.join(' ')) })),
     ...C.glossario.map(g => ({ tipo: 'Glossário', t: g[0], href: '#glossario', r: g[1], a: norm(g[0]), b: '', c: norm(g[1]) })),
     ...M.modelos.map(m => ({ tipo: 'Modelo', t: m.nome, href: '#v-' + m.id, r: m.p[0].t, a: norm(m.nome + ' ' + m.busca), b: norm(m.marca + ' ' + m.motor), c: norm(m.p.map(p => p.t + ' ' + p.d).join(' ')) })),
+    ...Object.entries(Eletrica.C).map(([k, c]) => ({ tipo: 'Diagrama', t: 'Diagrama elétrico: ' + c.n, href: '#e-' + k, r: c.d, a: norm(c.n + ' diagrama eletrico circuito'), b: norm(c.lacos.flatMap(l => l.el).map(e => e.n).join(' ')), c: norm(c.d) })),
     ...B.obd.map(o => ({ tipo: 'Código', t: o[0] + ': ' + o[1], href: '#obd-' + o[0], r: o[2], a: norm(o[0]), b: norm(o[1]), c: norm(o[2]) }))
   ];
 }
@@ -627,11 +630,17 @@ function mudaVeic(id, fn) { const g = garagem(); const v = g.find(x => x.id === 
 // ---------- menu ----------
 const topo = $('.top'), nav = $('#nav'), ind = $('#ind');
 function moveIndicador() {
-  const a = nav.querySelector('a.on');
+  let a = nav.querySelector('a.on'); const mb = $('#maisbtn');
+  const dentro = a && a.closest('.maislista'); mb.classList.toggle('on', !!dentro);
   if (!a || getComputedStyle($('#menu')).display !== 'none') { ind.style.opacity = 0; return; }
-  ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`;
+  if (dentro) a = mb;
+  const x = a.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+  ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${x}px)`;
 }
-const fechaMenu = () => { topo.classList.remove('aberto'); $('#menu').setAttribute('aria-expanded', 'false'); };
+const fechaMais = () => { $('#mais').classList.remove('aberto'); $('#maisbtn').setAttribute('aria-expanded', 'false'); };
+const fechaMenu = () => { topo.classList.remove('aberto'); $('#menu').setAttribute('aria-expanded', 'false'); fechaMais(); };
+$('#maisbtn').addEventListener('click', () => { const ab = $('#mais').classList.toggle('aberto'); $('#maisbtn').setAttribute('aria-expanded', ab); if (ab) $('#maislista a').focus({ preventScroll: true }); });
+document.addEventListener('click', e => { if (!e.target.closest('#mais')) fechaMais(); });
 $('#menu').addEventListener('click', () => { const ab = topo.classList.toggle('aberto'); $('#menu').setAttribute('aria-expanded', ab); });
 $('#veu').addEventListener('click', fechaMenu);
 nav.addEventListener('click', e => { if (e.target.closest('a')) fechaMenu(); });
@@ -657,6 +666,7 @@ function info3D(id) {
   <h4>Quando falha</h4><p>${esc(c.fal)}</p>
   ${f ? `<p class="fluxo"><i class="pt" style="background:${f.cor}"></i>${esc(f.d)}</p>` : ''}
   ${c.s.length ? `<h4>Diagnóstico</h4><ul>${c.s.filter(sint).map(s => `<li><a class="seta" href="#s-${s}">${esc(sint(s).t)}</a></li>`).join('')}</ul>` : ''}
+  ${CIRC_PECA[c.id] ? `<h4>Circuito elétrico</h4><p><a class="seta" href="#e-${CIRC_PECA[c.id]}">Ver o diagrama animado: ${esc(Eletrica.C[CIRC_PECA[c.id]].n)}</a></p>` : ''}
   ${c.p.length ? `<h4>Desmontar e montar</h4><ul>${c.p.map(p => C.procedimentos.find(x => x.id === p)).filter(Boolean).map(p => `<li><a class="seta" href="#p-${p.id}">${esc(p.t)}</a></li>`).join('')}</ul>` : ''}
   <button class="btn sec" data-limpar3d>Ver o carro inteiro</button>`;
 }
@@ -686,6 +696,117 @@ function monta3D(id) {
   }).catch(() => { const c = $('#car3d'); if (c) c.textContent = 'Não foi possível carregar o 3D. Verifique a internet e recarregue.'; });
 }
 
+// ---------- diagramas elétricos ----------
+const ele = { c: 'partida', est: {}, def: '', pt: null, el: null, des: null, tent: 0, acertou: false, msg: '' };
+let eleTimer = null;
+const CIRC_SINT = { 'nao-gira': 'partida', 'gira-nao-pega': 'bomba', 'superaquecimento': 'ventoinha', 'bateria-carga': 'carga' };
+const CIRC_PECA = { partida: 'partida', bateria: 'carga', alternador: 'carga', bomba: 'bomba', ventoinha: 'ventoinha' };
+const circ = () => Eletrica.C[ele.c];
+const noDesafio = () => ele.des != null && !ele.acertou;
+const defAtivo = () => { const c = circ(); const d = ele.des != null ? c.def[ele.des] : ele.def !== '' ? c.def[+ele.def] : null; return d && { id: d[0], t: d[1], n: d[2] }; };
+const fmtV = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace('.', ',') + ' V';
+const elDe = (c, id) => c.lacos.flatMap(l => l.el).find(e => e.id === id);
+function explicaV(v) {
+  if (v > 13) return 'Tensão de carga: o alternador está gerando e a tensão chega até aqui.';
+  if (v > 10.5) return 'Tensão de bateria chegando até este ponto. Se a carga depois dele não funciona, o defeito está mais adiante, ou a corrente não está passando (circuito aberto depois).';
+  if (v > 1.5) return 'Tensão parcial: parte da tensão ficou num mau contato, numa bateria fraca ou numa carga antes deste ponto. Compare com o ponto anterior para achar onde ela cai.';
+  return 'Perto de 0 V: este ponto está ligado à massa, ou o circuito está aberto antes dele. Se deveria ter tensão aqui, volte ponto a ponto até achar onde ela some.';
+}
+function statusEle(c, r) {
+  const linhas = c.lacos.flatMap(l => l.el).filter(e => e.t === 'carga').map(e => {
+    const p = r[e.id].p || 0; const cl = p > 0.8 ? 'ok' : p > 0.05 ? 'meio' : 'off';
+    const t = e.sim === 'luz' ? (p > 0.5 ? 'acesa' : p > 0.05 ? 'acesa fraca' : 'apagada') : e.sim === 'bobina' ? (p > 0.6 ? 'energizada (relé estala)' : p > 0.05 ? 'fraca, relé pode não fechar' : 'sem energia') : (p > 0.8 ? 'funcionando' : p > 0.05 ? 'girando devagar' : 'sem funcionar');
+    return `<li class="${cl}"><i></i><b>${esc(e.n)}</b><span>${t}</span></li>`;
+  });
+  if (c === Eletrica.C.carga) linhas.push(`<li class="${r.gera ? 'ok' : 'off'}"><i></i><b>Alternador</b><span>${r.gera ? 'carregando' : ele.est.motor ? 'não carrega' : 'parado'}</span></li>`);
+  return `<ul class="st-ele">${linhas.join('')}</ul>`;
+}
+function leituraEle(c, r) {
+  const desafio = noDesafio();
+  if (ele.pt) {
+    const [lid, i] = ele.pt.split(':'); const l = c.lacos.find(x => x.id === lid); const v = r['laco:' + lid].nos[+i];
+    return `<div class="multi"><div class="visor" aria-live="polite"><small>V DC</small><b>${fmtV(v)}</b></div><h4>Ponto ${String.fromCharCode(65 + +i)}<small>${esc(l.n)}</small></h4><p class="peca larga">Entre ${esc(l.el[+i].n)} e ${esc(l.el[+i + 1].n)}. Ponta vermelha aqui, ponta preta no negativo da bateria.</p><p class="larga">${explicaV(v)}</p></div>`;
+  }
+  if (ele.el) {
+    const e = elDe(c, ele.el); const s = r[e.id];
+    const med = e.t === 'fonte' ? `Nos polos: <b>${fmtV(s.vout)}</b>` : e.t === 'massa' ? `Na massa: <b>${fmtV(s.vin)}</b>` : e.t === 'alt' ? `No terminal L: <b>${fmtV(s.vin)}</b>` : `Entrada: <b>${fmtV(s.vin)}</b> · Saída: <b>${fmtV(s.vout)}</b> · Queda: <b>${fmtV(Math.max(0, s.vin - s.vout))}</b>`;
+    return `<div class="multi comp"><div><h4>${esc(e.n)}</h4>${e.i ? `<p>${esc(e.i)}</p>` : ''}<p class="medida">${med}</p>${e.tst ? `<p class="peca"><b>Como testar:</b> ${esc(e.tst)}</p>` : ''}
+      ${desafio && e.t !== 'massa' ? '<button class="btn" id="chuta">O defeito está aqui</button>' : ''}</div></div>`;
+  }
+  return `<div class="multi vazio-m"><div class="visor"><small>V DC</small><b>– – –</b></div><p class="larga">Toque num ponto <b>A, B, C…</b> do fio para medir com o multímetro, ou num componente para ver as tensões dos dois lados e como testar.</p></div>`;
+}
+function ladoEle(c, r) {
+  const d = defAtivo();
+  let des = '';
+  if (ele.des != null) {
+    des = ele.acertou ? `<div class="desafio ok" role="status"><b>Acertou${ele.tent ? ` em ${ele.tent + 1} tentativas` : ' de primeira'}!</b> ${esc(d.n)}. As cores do circuito voltaram: veja onde a tensão some ou cai.</div><div class="acoes-e"><button class="btn" id="desnovo">Novo desafio</button><button class="btn sec" id="dessai">Sair do desafio</button></div>`
+      : `<div class="desafio" role="status"><b>Desafio:</b> há um defeito escondido neste circuito. Acione os comandos, observe o que funciona e meça os pontos. Quando achar, toque no componente e em “O defeito está aqui”.${ele.msg ? `<p class="erro-d">${esc(ele.msg)}</p>` : ''}</div><div class="acoes-e"><button class="btn sec" id="desmostra">Desistir e mostrar</button></div>`;
+  }
+  return `<h3>O que está acontecendo</h3>${statusEle(c, r)}
+  <h3>Multímetro</h3>${leituraEle(c, r)}
+  <h3>Defeitos</h3>
+  ${ele.des != null ? des : `<label class="campo"><span>Simular um defeito</span><select id="eledef"><option value="">Sem defeito (circuito bom)</option>${c.def.map((x, i) => `<option value="${i}"${ele.def === String(i) ? ' selected' : ''}>${esc(x[2])}</option>`).join('')}</select></label>
+  ${d ? `<p class="peca">Defeito ativo: <b>${esc(d.n)}</b>. Acione o circuito e meça para ver como ele aparece.</p>` : ''}
+  <button class="btn" id="desafio">Modo desafio: ache o defeito</button>`}`;
+}
+function diagEle(c, r) {
+  const cego = noDesafio();
+  return Eletrica.desenha(c, r, { sel: ele.pt, el: ele.el, cego, est: ele.est });
+}
+function acoesEle(c) {
+  return c.acoes.map(a => `<button class="chip interr" data-acao="${a[0]}" aria-pressed="${!!ele.est[a[0]]}"><i></i>${esc(a[1])}</button>`).join('') + (c === Eletrica.C.bomba && ele.est.priming ? '<span class="dica-e">A ECU liga a bomba por uns 3 segundos para pressurizar a linha…</span>' : '');
+}
+function telaEletrica(k) {
+  if (k && Eletrica.C[k] && k !== ele.c) Object.assign(ele, { c: k, est: {}, def: '', pt: null, el: null, des: null, tent: 0, acertou: false, msg: '' });
+  const c = circ(); const r = Eletrica.simula(c, ele.est, defAtivo());
+  return `<section class="band"><div class="in">
+  <h1>Diagramas elétricos</h1>
+  <p>Circuitos genéricos que se repetem em quase todo carro. Acione os comandos e veja a corrente passar, meça com o multímetro virtual e simule defeitos para aprender a achar onde a tensão some. Cores dos fios e números de pinos mudam de montadora para montadora: confira sempre no diagrama do modelo.</p>
+  <div class="chips circs">${Object.entries(Eletrica.C).map(([id, x]) => `<a class="chip" href="#e-${id}" aria-pressed="${id === ele.c}">${esc(x.n)}</a>`).join('')}</div>
+  <div class="ele-grade"><div class="ele-quadro">
+    <h2>${esc(c.n)}</h2><p>${esc(c.d)}</p>
+    <div class="chips" id="eleacoes">${acoesEle(c)}</div>
+    <p class="arraste" aria-hidden="true">Arraste o diagrama para os lados para ver o circuito inteiro.</p>
+    <div class="scroll diag-wrap" id="elediag">${diagEle(c, r)}</div>
+    <p class="legenda-e" id="eleleg">${legendaEle()}</p>
+  </div><aside class="ele-lado" id="elelado">${ladoEle(c, r)}</aside></div>
+  </div></section>`;
+}
+const legendaEle = () => noDesafio() ? '<span>No desafio as cores dos fios ficam escondidas: use o multímetro, como na oficina.</span>' : '<span><i class="lg alta"></i>Tensão de bateria</span><span><i class="lg media"></i>Tensão parcial (queda)</span><span><i class="lg baixa"></i>Perto de 0 V (massa)</span><span><i class="lg corre"></i>Corrente passando</span>';
+function redesenhaEle() {
+  const c = circ(); const r = Eletrica.simula(c, ele.est, defAtivo());
+  const d = $('#elediag'); if (!d) return;
+  const sx = d.scrollLeft; d.innerHTML = diagEle(c, r); d.scrollLeft = sx;
+  $('#eleacoes').innerHTML = acoesEle(c); $('#elelado').innerHTML = ladoEle(c, r); $('#eleleg').innerHTML = legendaEle();
+  const m = $('#elelado .multi'); if (m) { m.classList.remove('troca'); void m.offsetWidth; m.classList.add('troca'); }
+}
+function acaoEle(k) {
+  const on = !ele.est[k]; ele.est[k] = on;
+  if (on && (k === 'gira' || k === 'motor')) ele.est.ign = true;
+  if (!on && k === 'ign') { ele.est.gira = false; ele.est.motor = false; }
+  if (ele.c === 'bomba' && (k === 'ign' || k === 'gira')) {
+    clearTimeout(eleTimer); ele.est.priming = !!ele.est.ign && k === 'ign' && on;
+    if (ele.est.priming) eleTimer = setTimeout(() => { ele.est.priming = false; if (location.hash.startsWith('#e')) redesenhaEle(); }, 3000);
+  }
+  redesenhaEle();
+}
+function cliqueEle(e) {
+  if (!$('#elediag')) return false;
+  const a = e.target.closest('[data-acao]'); if (a) { acaoEle(a.dataset.acao); return true; }
+  const p = e.target.closest('[data-pt]'); if (p) { ele.pt = ele.pt === p.dataset.pt ? null : p.dataset.pt; ele.el = null; redesenhaEle(); return true; }
+  const el = e.target.closest('[data-el]'); if (el) { ele.el = ele.el === el.dataset.el ? null : el.dataset.el; ele.pt = null; redesenhaEle(); return true; }
+  const id = e.target.id;
+  if (id === 'desafio' || id === 'desnovo') { const n = circ().def.length; let i; do { i = Math.floor(Math.random() * n); } while (n > 1 && i === ele.des); Object.assign(ele, { des: i, def: '', tent: 0, acertou: false, msg: '', pt: null, el: null, est: {} }); redesenhaEle(); return true; }
+  if (id === 'dessai') { Object.assign(ele, { des: null, acertou: false, msg: '', pt: null, el: null }); redesenhaEle(); return true; }
+  if (id === 'desmostra') { ele.acertou = true; ele.tent = -1; redesenhaEle(); $('#elelado .desafio').innerHTML = `<b>O defeito era:</b> ${esc(defAtivo().n)}. Veja nas cores onde a tensão some ou cai.`; return true; }
+  if (id === 'chuta') {
+    const alvo = ele.el === 'bat2' ? 'bat' : ele.el;
+    if (alvo === defAtivo().id) { ele.acertou = true; ele.msg = ''; } else { ele.tent++; ele.msg = `${elDe(circ(), ele.el).n}: o defeito não está aqui. Meça antes e depois e siga por onde a tensão some.`; }
+    redesenhaEle(); return true;
+  }
+  return false;
+}
+
 // ---------- roteamento ----------
 let ultimaPergunta = '';
 function rota() {
@@ -696,6 +817,7 @@ function rota() {
   if (!eh3d && window.Carro3D && Carro3D.ativo()) Carro3D.parar();
   if (h === 'inicio') html = telaInicio();
   else if (eh3d) { html = tela3D(); ativo = 'carro3d'; }
+  else if (h === 'eletrica' || h.startsWith('e-')) { html = telaEletrica(h.slice(2)); ativo = 'eletrica'; }
   else if (h === 'diagnostico') { html = telaDiagnostico(); ativo = h; }
   else if (h.startsWith('s-')) { html = telaSintoma(h.slice(2)); ativo = 'diagnostico'; }
   else if (h === 'modelos') { html = telaModelos(); ativo = h; }
@@ -727,6 +849,7 @@ const rotaFica = () => { const y = window.scrollY; rota(); window.scrollTo(0, y)
 // ---------- eventos (delegados) ----------
 app.addEventListener('click', e => {
   const luz = e.target.closest('.luz'); if (luz) { location.hash = luz.dataset.href; return; }
+  if (cliqueEle(e)) return;
   const ob = e.target.closest('[data-obd]');
   if (ob) { const tipo = ob.dataset.obd; scan.msg = ''; acaoScan(async () => { scan.nome = await OBD.conectar(tipo); scan.res = null; scan.vals = {}; scan.tensao = await OBD.tensao().catch(() => null); scan.msg = 'Pronto. Toque em Ler códigos.'; }, 'Conectando ao adaptador…'); return; }
   if (e.target.id === 'obd-ler') { acaoScan(async () => { scan.vivo = false; scan.res = await OBD.codigos(); scan.msg = ''; }, 'Lendo códigos…'); return; }
@@ -809,6 +932,7 @@ app.addEventListener('click', e => {
 });
 app.addEventListener('change', e => {
   if (e.target.closest && e.target.closest('#fos')) { salvaFormOS(); return; }
+  if (e.target.id === 'eledef') { ele.def = e.target.value; redesenhaEle(); return; }
   if (e.target.id !== 'importar' || !e.target.files[0]) return;
   e.target.files[0].text().then(t => {
     const d = JSON.parse(t); const l = Array.isArray(d) ? d : d.garagem;
@@ -819,7 +943,10 @@ app.addEventListener('change', e => {
     rotaFica(); $('#gmsg').textContent = `${l.length} veículo(s) importado(s).`;
   }).catch(() => { $('#gmsg').textContent = 'Arquivo inválido. Use um backup exportado por este app.'; });
 });
-app.addEventListener('keydown', e => { const luz = e.target.closest && e.target.closest('.luz'); if (luz && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = luz.dataset.href; } });
+app.addEventListener('keydown', e => {
+  const luz = e.target.closest && e.target.closest('.luz'); if (luz && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = luz.dataset.href; }
+  const g = e.target.closest && e.target.closest('[data-pt],[data-el]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const sel = g.dataset.pt ? `[data-pt="${g.dataset.pt}"]` : `[data-el="${g.dataset.el}"]`; cliqueEle({ target: g }); const n = document.querySelector(sel); if (n) n.focus(); }
+});
 app.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'fobd') location.hash = 'obd-' + $('#qobd').value.trim().toUpperCase();

@@ -1,6 +1,6 @@
 /* Service worker: o app abre sem internet depois da primeira visita. */
-const VERSAO = 'mc-v2';
-const BASE = ['./', 'index.html', 'style.css', 'app.js', 'obd.js', 'carro3d.js', 'manifest.webmanifest',
+const VERSAO = 'mc-v3';
+const BASE = ['./', 'index.html', 'style.css', 'app.js', 'obd.js', 'eletrica.js', 'carro3d.js', 'manifest.webmanifest',
   'data/base.json', 'data/conteudo.json', 'data/modelos.json', 'data/catalogo.json', 'data/componentes.json',
   'icones/icone-192.png', 'icones/icone-512.png'];
 const EXTRA = ['https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js'];

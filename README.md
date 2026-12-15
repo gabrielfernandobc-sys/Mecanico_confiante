@@ -11,6 +11,11 @@ App web de consulta e aprendizado de mecânica automotiva, focado na frota brasi
 - **Problemas por modelo**: pontos de atenção da frota brasileira, com busca por modelo e filtros por marca e sistema.
 - **Minha garagem**: cadastro de veículos com sugestão de marca, modelo e ano, controle de revisões por km e tempo, histórico e backup.
 - **Carro 3D** (three.js): peças clicáveis que se destacam, câmera animada e fluxos de combustível, escape, arrefecimento, freio e carga.
+- **Leitura OBD-II** com adaptador ELM327 Bluetooth LE ou USB (Chrome e Edge no Android e no computador): códigos armazenados e pendentes, apagar códigos e dados ao vivo. Tem modo demonstração.
+- **Funciona sem internet** e pode ser instalado como app (PWA).
+- **Ordens de serviço e orçamentos** com peças e mão de obra, PDF pela impressão do navegador, envio por WhatsApp e lançamento no histórico do veículo.
+- **Lembretes de revisão**: data prevista pela média de km, eventos para agenda (.ics e Google Agenda) e notificações.
+- **Diagramas elétricos animados**: partida, bomba de combustível, eletroventilador e luz de carga, com corrente animada, multímetro virtual, defeitos simulados e modo desafio.
 
 ## Estrutura
 
@@ -21,6 +26,9 @@ App web de consulta e aprendizado de mecânica automotiva, focado na frota brasi
 - `data/catalogo.json`: marcas, modelos e anos-modelo vendidos no Brasil (aproximados).
 - `data/componentes.json`: peças do carro 3D e fluxos.
 - `carro3d.js`: cena 3D, carregada só ao abrir a tela.
+- `obd.js`: comunicação com o adaptador ELM327 (Web Bluetooth e Web Serial).
+- `eletrica.js`: circuitos, simulação e desenho dos diagramas elétricos.
+- `sw.js` e `manifest.webmanifest`: app instalável e uso sem internet.
 
 Para adicionar conteúdo, edite só os arquivos em `data/`.
 
