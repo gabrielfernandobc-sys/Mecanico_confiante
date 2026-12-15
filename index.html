@@ -9,6 +9,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1e23">
+<link rel="icon" href="icones/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mecânico">
 </head>
 <body>
 <header class="top">
@@ -29,6 +35,7 @@
   </nav>
   <div class="veu" id="veu"></div>
 </header>
+<div class="aviso-rede" id="rede" role="status" hidden></div>
 <main id="app"><p class="band">Carregando…</p></main>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <footer class="band rodape">

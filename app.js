@@ -105,7 +105,7 @@ function telaInicio() {
     <div class="acoes"><a class="btn sec" href="#diagnostico">Ver todos os sintomas</a><a class="btn sec" href="#modulos">Estudar por sistema</a></div>
     <div class="stats"><div><b>${v}/${C.modulos.length}</b><span>módulos explorados</span></div><div><b>${d.seq}</b><span>${d.seq === 1 ? 'dia seguido' : 'dias seguidos'} de estudo</span></div><div><b>${B.sintomas.length}</b><span>sintomas</span></div><div><b>${B.obd.length}</b><span>códigos comentados</span></div></div>
   </div>${painel()}</section>
-  ${alertaGaragem()}<section class="band"><div class="in"><h2>Por onde começar</h2><div class="grade">${secoes.map((s, i) => `<a class="card" style="--i:${i}" href="${s[0]}"><h3>${s[1]}</h3><p>${s[2]}</p></a>`).join('')}</div></div></section>
+  ${alertaGaragem()}<section class="band"><div class="in">${cartaoInstalar()}<h2>Por onde começar</h2><div class="grade">${secoes.map((s, i) => `<a class="card" style="--i:${i}" href="${s[0]}"><h3>${s[1]}</h3><p>${s[2]}</p></a>`).join('')}</div></div></section>
   <section class="band sec-cinza"><div class="in"><h2>Módulos por sistema</h2><div class="grade">${cardsModulos()}</div></div></section>`;
 }
 function alertaGaragem() {
@@ -669,6 +669,21 @@ app.addEventListener('input', e => {
   if (e.target.id === 'qmod') { buscaMod = e.target.value; $('#lmod').innerHTML = cardsModelos(); }
 });
 window.addEventListener('hashchange', rotaNova);
+
+// ---------- app instalável e offline ----------
+let pedidoInstalar = null;
+const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; const b = $('#instalar'); if (b) b.hidden = false; });
+window.addEventListener('appinstalled', () => { pedidoInstalar = null; const b = $('#instalar'); if (b) b.hidden = true; });
+function cartaoInstalar() {
+  if (instalado()) return '';
+  return `<div class="instalar"><div><h3>Use como aplicativo</h3><p>Instale no celular ou no computador: abre pelo ícone e funciona sem internet na oficina, depois da primeira visita.</p>${ehIOS ? '<p class="peca">No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>' : ''}</div>${ehIOS ? '' : `<button class="btn" id="instalar"${pedidoInstalar ? '' : ' hidden'}>Instalar aplicativo</button>`}</div>`;
+}
+document.addEventListener('click', e => { if (e.target.id === 'instalar' && pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar.userChoice.finally(() => { pedidoInstalar = null; e.target.hidden = true; }); } });
+const avisaRede = () => { const r = $('#rede'); r.hidden = navigator.onLine; r.textContent = 'Sem internet. O app continua funcionando com o que já foi aberto.'; };
+window.addEventListener('online', avisaRede); window.addEventListener('offline', avisaRede); avisaRede();
 
 Promise.all(['data/base.json', 'data/conteudo.json', 'data/modelos.json', 'data/catalogo.json', 'data/componentes.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, c, m, k, d]) => { B = b; C = c; M = m; K = k; D = d; montaIndice(); rota(); })
