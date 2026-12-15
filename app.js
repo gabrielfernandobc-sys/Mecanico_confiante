@@ -91,6 +91,7 @@ function telaInicio() {
     ['#modelos', 'Problemas por modelo', 'Pesquise o carro e veja os pontos de atenção mais relatados da frota brasileira.'],
     ['#carro3d', 'Carro 3D', 'Toque numa peça e veja onde fica, como funciona e o que acontece quando falha.'],
     ['#garagem', 'Minha garagem', 'Cadastre veículos e acompanhe revisões por km e por tempo.'],
+    ['#ordens', 'Ordens de serviço', 'Orçamentos e ordens de serviço com peças, mão de obra, PDF e envio por WhatsApp.'],
     ['#diagnostico', 'Diagnóstico por sintoma', 'Barulho, luz no painel ou comportamento: causas mecânicas e elétricas ordenadas, com testes.'],
     ['#obd', 'Códigos OBD-II', 'Digite o código e veja o que significa, causas e testes. Decodifica qualquer código pelo padrão.'],
     ['#procedimentos', 'Desmontar e montar', 'Passo a passo de serviços comuns, ferramentas e cuidados.'],
@@ -412,14 +413,109 @@ function telaVeiculo(id) {
   <h1>${esc(v.apelido || v.modelo)}</h1><p>${esc([v.marca, v.modelo, v.ano].filter(Boolean).join(' · '))}${v.placa ? ' · placa ' + esc(v.placa) : ''}</p>
   <div class="kmbox"><div><b>${fmtKm(v.km)}</b><span>atualizado em ${fmtData(v.kmEm)}</span></div>
   <form id="fkm" class="busca" style="margin:0"><input type="number" id="nkm" inputmode="numeric" min="0" step="1" placeholder="Nova quilometragem" aria-label="Nova quilometragem"><button class="btn">Atualizar km</button></form></div>
-  <div class="acoes"><button class="btn" id="regserv">Registrar serviço</button><button class="btn sec" id="editveic">Editar dados</button><button class="btn sec" id="editint">Ajustar intervalos</button><button class="btn sec perigo" id="delveic">Excluir</button></div>
+  <div class="acoes"><button class="btn" id="regserv">Registrar serviço</button><button class="btn sec" id="osveic">Nova ordem de serviço</button><button class="btn sec" id="editveic">Editar dados</button><button class="btn sec" id="editint">Ajustar intervalos</button><button class="btn sec perigo" id="delveic">Excluir</button></div>
   </div></section>
   <section class="band"><div class="in duas"><div><h2>${r.venc ? r.venc + (r.venc > 1 ? ' itens vencidos' : ' item vencido') : (r.prox ? r.prox + (r.prox > 1 ? ' itens' : ' item') + ' perto de vencer' : 'Manutenção em dia')}</h2>
   <div class="itens">${s.map((x, i) => `<div class="item ${x.st}" style="--i:${i}"><div class="topo"><span class="nome">${esc(x.it.n)}</span><span class="selo ${x.st}">${ROTULO[x.st]}</span></div>
     ${x.st !== 'indef' ? `<div class="trilho"><i style="width:${Math.round(x.uso * 100)}%"></i></div>` : ''}
     <p class="peca">${esc(x.txt)}${x.st !== 'indef' ? ` · última: ${x.ult.real ? fmtData(x.ult.data) + ', ' + fmtKm(x.ult.km) : 'base do cadastro'}` : ''}</p></div>`).join('')}</div></div>
   <aside>${mod ? `<div class="aprenda"><h3>Pontos de atenção do modelo</h3><ul>${mod.p.slice(0, 3).map(p => `<li>${esc(p.t)}</li>`).join('')}</ul><p><a href="#v-${mod.id}">Ver todos</a></p></div>` : ''}
+  ${ordens().some(o => o.vid === v.id) ? `<h3 style="margin-top:20px">Ordens de serviço</h3><ul>${ordens().filter(o => o.vid === v.id).sort((a, b) => b.num - a.num).map(o => `<li><a href="#os-${o.id}">Nº ${numOS(o)}</a> · ${fmtData(o.data)} · ${ST_OS[o.status]} · ${BRL(totais(o).total)}</li>`).join('')}</ul>` : ''}
   <h3 style="margin-top:20px">Histórico</h3>${hist.length ? `<ol class="hist">${hist.map(h => `<li><b>${fmtData(h.data)}</b> · ${fmtKm(h.km)}<br>${esc(h.itens.map(nomeItem).join(', '))}${h.obs ? `<br><span class="peca">${esc(h.obs)}</span>` : ''}${h.valor ? `<br><span class="peca">R$ ${esc(Number(h.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 }))}</span>` : ''} <button class="link" data-delh="${h.id}">remover</button></li>`).join('')}</ol>` : '<p class="vazio">Nenhum serviço registrado ainda.</p>'}</aside></div></section>`;
+}
+
+function registrarServico(vid, pre = {}) {
+  const v = garagem().find(x => x.id === vid); if (!v) return;
+  abrir('Registrar serviço', `<fieldset class="itensck"><legend>O que foi feito</legend>${v.itens.map(i => `<label><input type="checkbox" name="itens" value="${i.id}"${(pre.itens || []).includes(i.id) ? ' checked' : ''}> ${esc(i.n)}</label>`).join('')}</fieldset>
+  <div class="campos">${campo('data', 'Data', `type="date" required max="${hoje()}"`, pre.data || hoje())}${campo('km', 'Quilometragem', 'type="number" min="0" required inputmode="numeric"', pre.km || v.km)}${campo('valor', 'Valor em R$ (opcional)', 'type="number" min="0" step="0.01" inputmode="decimal"', pre.valor || '')}${campo('obs', 'Oficina e observações (opcional)', 'maxlength="200"', pre.obs || '')}</div>`, 'Salvar', fd => {
+    if (!fd._itens.length) return 'Marque pelo menos um item.';
+    mudaVeic(vid, v => { v.hist.push({ id: novoId(), data: fd.data, km: +fd.km, itens: fd._itens, obs: fd.obs.trim(), valor: fd.valor ? +fd.valor : null }); if (+fd.km > v.km) { v.km = +fd.km; v.kmEm = fd.data; } });
+    if (pre.osId) mudaOS(pre.osId, o => { o.lancada = true; });
+  });
+}
+
+// ---------- ordens de serviço ----------
+const ordens = () => store.get('os', []);
+const salvaOrdens = l => store.set('os', l);
+const oficina = () => store.get('oficina', { nome: '', doc: '', tel: '', end: '', garantia: 'Garantia de 90 dias para peças e serviços, conforme o Código de Defesa do Consumidor.' });
+function mudaOS(id, fn) { const l = ordens(); const o = l.find(x => x.id === id); if (o) { fn(o); salvaOrdens(l); } return o; }
+const BRL = n => (+n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const totais = o => { const pecas = o.itens.filter(i => i.tipo === 'peca').reduce((s, i) => s + i.q * i.v, 0), mo = o.itens.filter(i => i.tipo === 'mo').reduce((s, i) => s + i.q * i.v, 0); return { pecas, mo, total: Math.max(0, pecas + mo - (+o.desc || 0)) }; };
+const ST_OS = { orcamento: 'Orçamento', aprovada: 'Aprovada', concluida: 'Concluída', cancelada: 'Cancelada' };
+const numOS = o => String(o.num).padStart(4, '0');
+function novaOS(vid) {
+  const l = ordens(); const v = vid && garagem().find(x => x.id === vid);
+  const o = { id: novoId(), num: l.reduce((m, x) => Math.max(m, x.num), 0) + 1, vid: v ? v.id : null, veic: v ? { marca: v.marca, modelo: v.modelo, ano: v.ano, placa: v.placa, km: v.km } : { marca: '', modelo: '', ano: '', placa: '', km: '' },
+    cliente: { nome: '', tel: '' }, data: hoje(), status: 'orcamento', relato: '', diag: '', itens: [{ tipo: 'mo', d: 'Diagnóstico', q: 1, v: 0 }], desc: 0, validade: 7, obs: '', lancada: false };
+  l.push(o); salvaOrdens(l); location.hash = 'os-' + o.id;
+}
+function telaOrdens() {
+  const l = ordens().sort((a, b) => b.num - a.num);
+  return `<section class="band faixa"><div class="in"><h1>Ordens de serviço</h1><p>Monte orçamentos e ordens de serviço, imprima ou salve em PDF e envie ao cliente.</p>
+  <div class="acoes"><button class="btn" id="novaos">Nova ordem de serviço</button><button class="btn sec" id="dadosofi">Dados da oficina</button></div></div></section>
+  <section class="band"><div class="in">${l.length ? `<div class="grade">${l.map((o, i) => `<a class="card" style="--i:${i}" href="#os-${o.id}"><span class="tag">Nº ${numOS(o)} · ${fmtData(o.data)}</span><h3>${esc(o.cliente.nome || 'Cliente não informado')}</h3><p>${esc([o.veic.marca, o.veic.modelo, o.veic.placa].filter(Boolean).join(' · ') || 'Veículo não informado')}</p><div class="selos"><span class="selo st-${o.status}">${ST_OS[o.status]}</span><span class="selo">${BRL(totais(o).total)}</span></div></a>`).join('')}</div>`
+    : '<div class="vaziog"><h3>Nenhuma ordem de serviço ainda</h3><p>Crie a primeira aqui ou pela página de um veículo da sua garagem, que já preenche os dados do carro.</p></div>'}
+  <p class="peca" style="margin-top:18px">As ordens ficam salvas neste navegador, junto com a garagem, e entram no backup.</p></div></section>`;
+}
+function linhaItem(it, i) {
+  return `<tr data-i="${i}"><td><select data-f="tipo" aria-label="Tipo"><option value="peca"${it.tipo === 'peca' ? ' selected' : ''}>Peça</option><option value="mo"${it.tipo === 'mo' ? ' selected' : ''}>Mão de obra</option></select></td>
+  <td><input data-f="d" value="${esc(it.d)}" aria-label="Descrição" placeholder="Descrição"></td><td><input data-f="q" type="number" min="0" step="any" value="${it.q}" aria-label="Quantidade" inputmode="decimal"></td>
+  <td><input data-f="v" type="number" min="0" step="0.01" value="${it.v}" aria-label="Valor unitário" inputmode="decimal"></td><td class="sub">${BRL(it.q * it.v)}</td><td><button class="link" data-rmit="${i}" aria-label="Remover item">remover</button></td></tr>`;
+}
+function docOS(o) {
+  const f = oficina(), tt = totais(o);
+  return `<div class="doc-cab"><div><h2>${esc(f.nome || 'Oficina')}</h2><p>${esc([f.doc, f.tel, f.end].filter(Boolean).join(' · '))}</p></div><div class="doc-num"><b>${o.status === 'orcamento' ? 'Orçamento' : 'Ordem de serviço'} nº ${numOS(o)}</b><span>${fmtData(o.data)}</span></div></div>
+  <div class="doc-grid"><div><h4>Cliente</h4><p>${esc(o.cliente.nome || '—')}<br>${esc(o.cliente.tel || '')}</p></div><div><h4>Veículo</h4><p>${esc([o.veic.marca, o.veic.modelo, o.veic.ano].filter(Boolean).join(' ') || '—')}<br>${o.veic.placa ? 'Placa ' + esc(o.veic.placa) + ' · ' : ''}${o.veic.km ? fmtKm(+o.veic.km) : ''}</p></div></div>
+  ${o.relato ? `<h4>Reclamação do cliente</h4><p>${esc(o.relato)}</p>` : ''}${o.diag ? `<h4>Diagnóstico</h4><p>${esc(o.diag)}</p>` : ''}
+  <table class="doc-tab"><thead><tr><th>Descrição</th><th>Tipo</th><th>Qtd.</th><th>Unitário</th><th>Total</th></tr></thead><tbody>${o.itens.filter(i => i.d || i.v).map(i => `<tr><td>${esc(i.d)}</td><td>${i.tipo === 'peca' ? 'Peça' : 'Mão de obra'}</td><td>${String(i.q).replace('.', ',')}</td><td>${BRL(i.v)}</td><td>${BRL(i.q * i.v)}</td></tr>`).join('')}</tbody></table>
+  <div class="doc-tot"><span>Peças ${BRL(tt.pecas)}</span><span>Mão de obra ${BRL(tt.mo)}</span>${+o.desc ? `<span>Desconto ${BRL(o.desc)}</span>` : ''}<b>Total ${BRL(tt.total)}</b></div>
+  ${o.status === 'orcamento' ? `<p>Orçamento válido por ${o.validade} dias.</p>` : ''}${o.obs ? `<p>${esc(o.obs)}</p>` : ''}${f.garantia ? `<p class="peca">${esc(f.garantia)}</p>` : ''}
+  <div class="doc-ass"><span>Assinatura do cliente</span><span>Responsável técnico</span></div>`;
+}
+function textoOS(o) {
+  const tt = totais(o);
+  return `${o.status === 'orcamento' ? 'Orçamento' : 'Ordem de serviço'} nº ${numOS(o)}${oficina().nome ? ' · ' + oficina().nome : ''}\n${[o.veic.marca, o.veic.modelo, o.veic.ano].filter(Boolean).join(' ')}${o.veic.placa ? ' · ' + o.veic.placa : ''}\n\n${o.diag ? 'Diagnóstico: ' + o.diag + '\n\n' : ''}${o.itens.filter(i => i.d).map(i => `• ${i.d}${i.q != 1 ? ' (' + String(i.q).replace('.', ',') + 'x)' : ''}: ${BRL(i.q * i.v)}`).join('\n')}\n${+o.desc ? 'Desconto: ' + BRL(o.desc) + '\n' : ''}Total: ${BRL(tt.total)}${o.status === 'orcamento' ? '\nVálido por ' + o.validade + ' dias.' : ''}`;
+}
+function telaOS(id) {
+  const o = ordens().find(x => x.id === id); if (!o) return telaOrdens();
+  const tt = totais(o); const v = o.vid && garagem().find(x => x.id === o.vid);
+  const lidos = scan.res ? [...scan.res.armazenados, ...scan.res.pendentes] : [];
+  const tel = String(o.cliente.tel || '').replace(/\D/g, '');
+  return `<section class="band faixa nao-imprime"><div class="in"><p class="migalha"><a href="#ordens">Ordens de serviço</a>${v ? ` · <a href="#g-${v.id}">${esc(v.apelido || v.modelo)}</a>` : ''}</p>
+  <h1>${o.status === 'orcamento' ? 'Orçamento' : 'Ordem de serviço'} nº ${numOS(o)}</h1>
+  <div class="chips" id="stos">${Object.entries(ST_OS).map(([k, n]) => `<button class="chip" data-st="${k}" aria-pressed="${o.status === k}">${n}</button>`).join('')}</div>
+  <div class="acoes"><button class="btn" id="imprimir">Imprimir ou salvar PDF</button>${tel.length >= 10 ? `<a class="btn sec" href="https://wa.me/${tel.length <= 11 ? '55' + tel : tel}?text=${encodeURIComponent(textoOS(o))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>` : ''}<button class="btn sec" id="copiaos">Copiar texto</button>
+  ${o.status === 'concluida' && v && !o.lancada ? '<button class="btn sec" id="lancaos">Lançar no histórico do veículo</button>' : ''}${o.lancada ? '<span class="selo ok">Lançada no histórico</span>' : ''}<button class="btn sec perigo" id="delos">Excluir</button></div><p class="peca" id="osmsg" role="status">${oficina().nome ? '' : 'O cabeçalho do PDF está sem o nome da oficina. <button class="link" id="dadosofi">Preencher dados da oficina</button>'}</p></div></section>
+  <section class="band nao-imprime"><div class="in duas"><form id="fos" class="osform" autocomplete="off">
+    <h2>Cliente e veículo</h2><div class="campos">
+    ${campo('c_nome', 'Nome do cliente', '', o.cliente.nome)}${campo('c_tel', 'Telefone com DDD', 'type="tel" inputmode="tel"', o.cliente.tel)}${campo('data', 'Data', 'type="date"', o.data)}
+    ${campo('v_marca', 'Marca', 'list="lmarcas2"', o.veic.marca)}${campo('v_modelo', 'Modelo', '', o.veic.modelo)}${campo('v_ano', 'Ano', 'type="number" inputmode="numeric"', o.veic.ano)}${campo('v_placa', 'Placa', 'maxlength="8"', o.veic.placa)}${campo('v_km', 'Km', 'type="number" inputmode="numeric"', o.veic.km)}</div>
+    <datalist id="lmarcas2">${Object.keys(K.marcas).map(m => `<option value="${esc(m)}">`).join('')}</datalist>
+    <h2>Problema e diagnóstico</h2>
+    <label class="campo"><span>Reclamação do cliente</span><textarea name="relato" rows="2">${esc(o.relato)}</textarea></label>
+    <label class="campo"><span>Diagnóstico</span><textarea name="diag" rows="3">${esc(o.diag)}</textarea></label>
+    ${lidos.length ? `<button type="button" class="chip" id="poecod">Inserir códigos lidos: ${lidos.join(', ')}</button>` : ''}
+    <h2>Peças e mão de obra</h2>
+    <div class="scroll"><table class="itos"><thead><tr><th>Tipo</th><th>Descrição</th><th>Qtd.</th><th>Unitário</th><th>Total</th><th></th></tr></thead><tbody id="itos">${o.itens.map(linhaItem).join('')}</tbody></table></div>
+    <div class="acoes"><button type="button" class="btn sec" data-addit="peca">Adicionar peça</button><button type="button" class="btn sec" data-addit="mo">Adicionar mão de obra</button></div>
+    <div class="campos" style="margin-top:12px">${campo('desc', 'Desconto em R$', 'type="number" min="0" step="0.01" inputmode="decimal"', o.desc)}${campo('validade', 'Validade do orçamento (dias)', 'type="number" min="1"', o.validade)}</div>
+    <label class="campo"><span>Observações</span><textarea name="obs" rows="2">${esc(o.obs)}</textarea></label>
+  </form><aside><div class="totos" id="totos">${painelTotal(tt)}</div></aside></div></section>
+  <section class="so-imprime"><div class="doc" id="docos">${docOS(o)}</div></section>`;
+}
+const painelTotal = tt => `<div><span>Peças</span><b>${BRL(tt.pecas)}</b></div><div><span>Mão de obra</span><b>${BRL(tt.mo)}</b></div><div class="t"><span>Total</span><b>${BRL(tt.total)}</b></div>`;
+function salvaFormOS() {
+  const f = $('#fos'); if (!f) return; const id = location.hash.slice(4);
+  const fd = Object.fromEntries(new FormData(f).entries());
+  const o = mudaOS(id, o => {
+    o.cliente = { nome: fd.c_nome.trim(), tel: fd.c_tel.trim() }; o.data = fd.data || o.data;
+    o.veic = { marca: fd.v_marca.trim(), modelo: fd.v_modelo.trim(), ano: fd.v_ano, placa: fd.v_placa.trim().toUpperCase(), km: fd.v_km };
+    o.relato = fd.relato; o.diag = fd.diag; o.desc = Math.max(0, +fd.desc || 0); o.validade = Math.max(1, +fd.validade || 7); o.obs = fd.obs;
+    o.itens = [...f.querySelectorAll('#itos tr')].map(tr => ({ tipo: tr.querySelector('[data-f=tipo]').value, d: tr.querySelector('[data-f=d]').value, q: Math.max(0, +tr.querySelector('[data-f=q]').value || 0), v: Math.max(0, +tr.querySelector('[data-f=v]').value || 0) }));
+  });
+  if (!o) return;
+  f.querySelectorAll('#itos tr').forEach((tr, i) => tr.querySelector('.sub').textContent = BRL(o.itens[i].q * o.itens[i].v));
+  $('#totos').innerHTML = painelTotal(totais(o)); $('#docos').innerHTML = docOS(o);
 }
 
 // ---------- diálogos ----------
@@ -553,6 +649,8 @@ function rota() {
   else if (h === 'modelos') { html = telaModelos(); ativo = h; }
   else if (h.startsWith('v-')) { html = telaModelo(h.slice(2)); ativo = 'modelos'; }
   else if (h === 'garagem') { html = telaGaragem(); ativo = h; }
+  else if (h === 'ordens') { html = telaOrdens(); ativo = h; }
+  else if (h.startsWith('os-')) { html = telaOS(h.slice(3)); ativo = 'ordens'; }
   else if (h.startsWith('g-')) { html = telaVeiculo(h.slice(2)); ativo = 'garagem'; }
   else if (h === 'obd') { html = telaOBD(''); ativo = 'obd'; }
   else if (h.startsWith('obd-')) { html = telaOBD(h.slice(4)); ativo = 'obd'; }
@@ -587,6 +685,23 @@ app.addEventListener('click', e => {
       setTimeout(() => acaoScan(async () => { scan.vivo = false; const ok = await OBD.apagar(); scan.res = await OBD.codigos(); scan.msg = ok ? 'Códigos apagados.' : 'A ECU não confirmou. Tente com o motor desligado e a ignição ligada.'; }, 'Apagando…'), 0);
     }); return;
   }
+  if (e.target.id === 'novaos') { novaOS(null); return; }
+  if (e.target.id === 'dadosofi') {
+    const f = oficina();
+    abrir('Dados da oficina', `<p class="peca">Aparecem no cabeçalho dos orçamentos e ordens de serviço.</p><div class="campos">${campo('nome', 'Nome da oficina', '', f.nome)}${campo('doc', 'CNPJ ou CPF', '', f.doc)}${campo('tel', 'Telefone', 'type="tel"', f.tel)}${campo('end', 'Endereço', '', f.end)}</div><label class="campo"><span>Texto de garantia</span><textarea name="garantia" rows="3">${esc(f.garantia)}</textarea></label>`, 'Salvar', fd => { store.set('oficina', { nome: fd.nome.trim(), doc: fd.doc.trim(), tel: fd.tel.trim(), end: fd.end.trim(), garantia: fd.garantia.trim() }); });
+    return;
+  }
+  const osid = location.hash.startsWith('#os-') ? location.hash.slice(4) : null;
+  if (osid) {
+    const st = e.target.closest('[data-st]'); if (st) { salvaFormOS(); mudaOS(osid, o => { o.status = st.dataset.st; }); rotaFica(); return; }
+    const ad = e.target.closest('[data-addit]'); if (ad) { salvaFormOS(); mudaOS(osid, o => o.itens.push({ tipo: ad.dataset.addit, d: '', q: 1, v: 0 })); rotaFica(); const l = document.querySelectorAll('#itos tr'); l[l.length - 1].querySelector('[data-f=d]').focus(); return; }
+    const rm = e.target.closest('[data-rmit]'); if (rm) { e.preventDefault(); salvaFormOS(); mudaOS(osid, o => o.itens.splice(+rm.dataset.rmit, 1)); rotaFica(); return; }
+    if (e.target.id === 'poecod') { const ta = $('#fos [name=diag]'); const c = [...scan.res.armazenados, ...scan.res.pendentes].map(x => { const k = achaCodigo(x); return x + (k ? ' (' + k[1] + ')' : ''); }).join('; '); ta.value = (ta.value ? ta.value + '\n' : '') + 'Códigos lidos: ' + c; salvaFormOS(); return; }
+    if (e.target.id === 'imprimir') { salvaFormOS(); window.print(); return; }
+    if (e.target.id === 'copiaos') { salvaFormOS(); const o = ordens().find(x => x.id === osid); navigator.clipboard.writeText(textoOS(o)).then(() => $('#osmsg').textContent = 'Texto copiado.', () => $('#osmsg').textContent = 'Não foi possível copiar.'); return; }
+    if (e.target.id === 'lancaos') { salvaFormOS(); const o = ordens().find(x => x.id === osid); registrarServico(o.vid, { km: o.veic.km, valor: totais(o).total.toFixed(2), obs: 'OS nº ' + numOS(o) + (oficina().nome ? ' · ' + oficina().nome : ''), osId: o.id }); return; }
+    if (e.target.id === 'delos') { const o = ordens().find(x => x.id === osid); abrir('Excluir ordem de serviço?', `<p>A ordem nº ${numOS(o)} será apagada deste navegador. Não dá para desfazer.</p>`, 'Excluir', () => { salvaOrdens(ordens().filter(x => x.id !== osid)); history.replaceState(null, '', '#ordens'); }); return; }
+  }
   const pc = e.target.closest('[data-c]'); if (pc) { escolhe3D(pc.dataset.c); return; }
   if (e.target.closest('[data-limpar3d]')) { escolhe3D(null); Carro3D.vista('tres'); return; }
   const fx = e.target.closest('[data-fluxo]'); if (fx && window.Carro3D && Carro3D.ativo()) { Carro3D.fluxo(fx.dataset.fluxo); document.querySelectorAll('[data-fluxo]').forEach(b => b.setAttribute('aria-pressed', b === fx)); return; }
@@ -611,19 +726,13 @@ app.addEventListener('click', e => {
   if (cmod) { const m = M.modelos.find(x => x.id === cmod.dataset.cadmodelo); cadastrar({ marca: m.marca.split(' ')[0], modelo: m.nome.split(/[,(]/)[0].split(' e ')[0].trim() }); return; }
   if (e.target.id === 'novoveic') { cadastrar(); return; }
   if (e.target.id === 'exportar') {
-    const txt = JSON.stringify({ app: 'mecanico-confiante', versao: 1, garagem: garagem() }, null, 2);
+    const txt = JSON.stringify({ app: 'mecanico-confiante', versao: 2, garagem: garagem(), ordens: ordens(), oficina: oficina() }, null, 2);
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'garagem-' + hoje() + '.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000); $('#gmsg').textContent = 'Backup gerado.'; return;
   }
   const vid = location.hash.startsWith('#g-') ? location.hash.slice(3) : null;
-  if (vid && e.target.id === 'regserv') {
-    const v = garagem().find(x => x.id === vid);
-    abrir('Registrar serviço', `<fieldset class="itensck"><legend>O que foi feito</legend>${v.itens.map(i => `<label><input type="checkbox" name="itens" value="${i.id}"> ${esc(i.n)}</label>`).join('')}</fieldset>
-    <div class="campos">${campo('data', 'Data', `type="date" required max="${hoje()}"`, hoje())}${campo('km', 'Quilometragem', 'type="number" min="0" required inputmode="numeric"', v.km)}${campo('valor', 'Valor em R$ (opcional)', 'type="number" min="0" step="0.01" inputmode="decimal"', '')}${campo('obs', 'Oficina e observações (opcional)', 'maxlength="200"', '')}</div>`, 'Salvar', fd => {
-      if (!fd._itens.length) return 'Marque pelo menos um item.';
-      mudaVeic(vid, v => { v.hist.push({ id: novoId(), data: fd.data, km: +fd.km, itens: fd._itens, obs: fd.obs.trim(), valor: fd.valor ? +fd.valor : null }); if (+fd.km > v.km) { v.km = +fd.km; v.kmEm = fd.data; } });
-    }); return;
-  }
+  if (vid && e.target.id === 'regserv') { registrarServico(vid); return; }
+  if (vid && e.target.id === 'osveic') { novaOS(vid); return; }
   if (vid && e.target.id === 'editveic') {
     const v = garagem().find(x => x.id === vid);
     abrir('Editar veículo', formVeiculo(v), 'Salvar', fd => { mudaVeic(vid, v => Object.assign(v, { apelido: fd.apelido.trim(), marca: fd.marca.trim(), modelo: fd.modelo.trim(), ano: fd.ano, placa: fd.placa.trim().toUpperCase() })); }); return;
@@ -642,11 +751,14 @@ app.addEventListener('click', e => {
   if (vid && dh) { mudaVeic(vid, v => { v.hist = v.hist.filter(h => h.id !== dh.dataset.delh); }); rotaFica(); }
 });
 app.addEventListener('change', e => {
+  if (e.target.closest && e.target.closest('#fos')) { salvaFormOS(); return; }
   if (e.target.id !== 'importar' || !e.target.files[0]) return;
   e.target.files[0].text().then(t => {
     const d = JSON.parse(t); const l = Array.isArray(d) ? d : d.garagem;
     if (!Array.isArray(l) || l.some(v => !v.id || !Array.isArray(v.itens) || !Array.isArray(v.hist) || !v.base)) throw new Error('formato');
     const g = garagem(); l.forEach(v => { const i = g.findIndex(x => x.id === v.id); if (i >= 0) g[i] = v; else g.push(v); }); salvaGaragem(g);
+    if (!Array.isArray(d) && Array.isArray(d.ordens)) { const os = ordens(); d.ordens.forEach(o => { if (!o.id || !Array.isArray(o.itens)) return; const i = os.findIndex(x => x.id === o.id); if (i >= 0) os[i] = o; else os.push(o); }); salvaOrdens(os); }
+    if (!Array.isArray(d) && d.oficina && typeof d.oficina === 'object') store.set('oficina', d.oficina);
     rotaFica(); $('#gmsg').textContent = `${l.length} veículo(s) importado(s).`;
   }).catch(() => { $('#gmsg').textContent = 'Arquivo inválido. Use um backup exportado por este app.'; });
 });
@@ -665,6 +777,7 @@ app.addEventListener('submit', e => {
 app.addEventListener('input', e => {
   if (e.target.id === 'qdiag') { const q = norm(e.target.value); document.querySelectorAll('#lsint .card').forEach(c => c.hidden = q && !c.dataset.k.includes(q)); }
   if (e.target.id === 'qglo') { const q = norm(e.target.value); document.querySelectorAll('#lglo > div').forEach(c => c.hidden = q && !c.dataset.k.includes(q)); }
+  if (e.target.closest && e.target.closest('#fos')) { clearTimeout(window._tos); window._tos = setTimeout(salvaFormOS, 250); }
   if (e.target.id === 'q3d') { busca3D = e.target.value; $('#l3d').innerHTML = lista3D(); }
   if (e.target.id === 'qmod') { buscaMod = e.target.value; $('#lmod').innerHTML = cardsModelos(); }
 });

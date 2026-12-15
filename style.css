@@ -261,3 +261,34 @@ input:focus,select:focus{border-color:var(--blu);outline:none}
 .instalar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;background:var(--asf);color:#eef0f2;border-radius:12px;padding:16px 20px;margin-bottom:28px}
 .instalar h3{color:#fff;margin:0 0 4px}.instalar p{margin:0;color:#c9ced5}
 .aviso-rede{position:sticky;top:60px;z-index:15;background:var(--amb);color:#1b1e23;text-align:center;font-weight:600;padding:8px 16px}
+
+/* ---------- ordens de serviço ---------- */
+.selo.st-orcamento{background:var(--blu);color:#fff}.selo.st-aprovada{background:var(--amb);color:#1b1e23}.selo.st-concluida{background:var(--grn);color:#fff}.selo.st-cancelada{background:var(--line);color:var(--mute)}
+.osform h2{margin-top:22px}
+.osform textarea,dialog textarea{width:100%;font:16px Barlow,sans-serif;padding:8px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+.osform .campo{margin-bottom:10px}
+.itos{width:100%;border-collapse:collapse;min-width:620px}
+.itos th{text-align:left;font-size:13px;color:var(--mute);padding:6px 4px}
+.itos td{padding:4px;border-top:1px solid var(--line)}
+.itos input,.itos select{width:100%;min-height:40px;padding:6px 8px;font:15px Barlow,sans-serif;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.itos td:nth-child(1){width:130px}.itos td:nth-child(3){width:80px}.itos td:nth-child(4){width:120px}.itos .sub{width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.totos{position:sticky;top:80px;background:var(--asf);color:#eef0f2;border-radius:12px;padding:18px 20px;display:grid;gap:10px}
+.totos div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.totos span{color:#aeb4bc}.totos b{font:600 20px Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.totos .t{border-top:1px solid #ffffff22;padding-top:10px}.totos .t b{font:800 34px "Barlow Condensed",sans-serif;color:#fff}
+.so-imprime{display:none}
+.doc{max-width:800px;margin:0 auto;color:#000;background:#fff;font-size:13px}
+.doc h2{font-size:24px;margin:0}.doc h4{margin:14px 0 4px;font-size:13px;text-transform:none}
+.doc-cab{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #000;padding-bottom:10px}
+.doc-num{text-align:right}.doc-num b{display:block;font-size:16px}
+.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.doc-tab{width:100%;border-collapse:collapse;margin-top:14px}.doc-tab th,.doc-tab td{border-bottom:1px solid #999;padding:5px 6px;text-align:left}.doc-tab td:nth-child(n+3),.doc-tab th:nth-child(n+3){text-align:right}
+.doc-tot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:18px;margin-top:10px}.doc-tot b{font-size:16px}
+.doc-ass{display:flex;justify-content:space-between;gap:40px;margin-top:60px}.doc-ass span{flex:1;border-top:1px solid #000;padding-top:4px;text-align:center}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;color:#000}
+  .top,.rodape,.nao-imprime,.aviso-rede,dialog{display:none!important}
+  .so-imprime{display:block!important;padding:0!important}
+  .entra>section{animation:none!important}
+}
