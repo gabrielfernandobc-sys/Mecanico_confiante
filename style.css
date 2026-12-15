@@ -237,3 +237,22 @@ input:focus,select:focus{border-color:var(--blu);outline:none}
 .ver3d{margin-bottom:16px}
 .ver3d .chip{text-decoration:none;display:inline-flex;align-items:center}
 .campo small{font-weight:400}
+
+/* ---------- scanner OBD ---------- */
+.scan-topo{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.scan-topo h2{margin-bottom:4px}
+.scan-topo .acoes{display:flex;flex-wrap:wrap;gap:8px}
+.ajuda{margin-top:12px}
+.ajuda summary{cursor:pointer;font-weight:600;min-height:32px}
+.ajuda pre{max-height:220px;overflow:auto;background:var(--asf);color:#cfe3d2;padding:10px;border-radius:8px;font-size:13px}
+.lidos{margin-top:14px;display:grid;gap:8px}
+.cod-lido{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:inherit;text-decoration:none;transition:transform .2s,border-color .2s}
+.cod-lido:hover{transform:translateX(4px);border-color:var(--red)}
+.cod-lido b{font:800 26px "Barlow Condensed",sans-serif;color:var(--redink)}
+.cod-lido em{font-style:normal;font-size:13px;color:var(--mute)}
+.vivo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.vivo div{background:var(--asf);color:#eef0f2;border-radius:10px;padding:12px 14px}
+.vivo span{display:block;font-size:13px;color:#aeb4bc}
+.vivo b{font:800 34px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.vivo small{margin-left:4px;color:#aeb4bc}
+.btn[disabled]{opacity:.55;cursor:wait}

@@ -172,6 +172,44 @@ function achaCodigo(c) {
   if (!o && /^P020[2-9]$|^P021[0-2]$/.test(c)) { const b = B.obd.find(x => x[0] === 'P0201'); o = [c, `Circuito do bico injetor do cilindro ${parseInt(c.slice(3), 10)}`, b[2], b[3], b[4]]; }
   return o;
 }
+// ---------- scanner ELM327 ----------
+const scan = { nome: '', res: null, vivo: false, vals: {}, msg: '', ocupado: false };
+const VIVO = ['0C', '05', '0D', '04', '06', '07'];
+function linhaCodigo(c, tipo) { const o = achaCodigo(c); return `<a class="cod-lido" href="#obd-${c}"><b>${c}</b><span>${esc(o ? o[1] : 'Ver significado')}</span><em>${tipo}</em></a>`; }
+function painelScanner() {
+  const s = scan;
+  if (!s.nome) {
+    const ble = window.OBD && OBD.suportaBLE(), ser = window.OBD && OBD.suportaSerial();
+    return `<div class="scan-topo"><div><h2>Ler direto do carro</h2><p>Conecte um adaptador OBD-II ELM327 na tomada de diagnóstico (geralmente embaixo do volante), ligue a ignição e escolha a conexão.</p></div>
+    <div class="acoes">${ble ? '<button class="btn" data-obd="ble">Conectar por Bluetooth</button>' : ''}${ser ? '<button class="btn sec" data-obd="serial">Conectar por cabo ou porta serial</button>' : ''}<button class="btn sec" data-obd="demo">Modo demonstração</button></div></div>
+    ${!ble && !ser ? '<p class="peca">Este navegador não permite conectar adaptadores. Use o Chrome ou o Edge no Android ou no computador. No iPhone, a web não tem acesso ao Bluetooth.</p>' : ''}
+    <details class="ajuda"><summary>Qual adaptador funciona?</summary><p>Por Bluetooth funcionam os adaptadores ELM327 <b>BLE</b> (Bluetooth Low Energy, também vendidos como “4.0” ou compatíveis com iPhone). Os modelos Bluetooth clássicos e os de cabo USB funcionam no computador pela opção de porta serial; no Windows, pareie o adaptador primeiro para ele virar uma porta COM. Adaptadores Wi-Fi não funcionam no navegador.</p></details>
+    ${s.msg ? `<p class="erro" role="alert">${esc(s.msg)}</p>` : ''}`;
+  }
+  const r = s.res;
+  return `<div class="scan-topo"><div><span class="selo ok">Conectado</span> <b>${esc(s.nome)}</b>${s.tensao ? ` · bateria ${String(s.tensao).replace('.', ',')} V` : ''}</div>
+  <div class="acoes"><button class="btn" id="obd-ler"${s.ocupado ? ' disabled' : ''}>Ler códigos</button><button class="btn sec" id="obd-vivo" aria-pressed="${s.vivo}">${s.vivo ? 'Parar dados ao vivo' : 'Dados ao vivo'}</button><button class="btn sec perigo" id="obd-apagar"${s.ocupado ? ' disabled' : ''}>Apagar códigos</button><button class="btn sec" id="obd-sair">Desconectar</button></div></div>
+  ${s.msg ? `<p class="${s.erro ? 'erro' : 'peca'}" role="status">${esc(s.msg)}</p>` : ''}
+  ${r ? `<div class="lidos"><p><b>${r.mil ? 'Luz da injeção acesa' : 'Luz da injeção apagada'}</b>${r.qtd != null ? ` · ${r.qtd} código(s) informados pela ECU` : ''}</p>
+    ${r.armazenados.length || r.pendentes.length ? r.armazenados.map(c => linhaCodigo(c, 'armazenado')).join('') + r.pendentes.map(c => linhaCodigo(c, 'pendente')).join('') : '<p class="peca">Nenhum código de falha armazenado ou pendente.</p>'}</div>` : ''}
+  ${s.vivo ? `<div class="vivo">${VIVO.map(p => `<div><span>${OBD.PIDS[p].n}</span><b id="pid-${p}">${s.vals[p] ?? '—'}</b><small>${OBD.PIDS[p].u}</small></div>`).join('')}<div><span>Bateria</span><b id="pid-v">${s.vals.v ?? '—'}</b><small>V</small></div></div>` : ''}
+  <details class="ajuda"><summary>Registro da comunicação</summary><pre id="obd-log">${esc(OBD.log())}</pre></details>`;
+}
+const redesenhaScan = () => { const el = $('#scan'); if (el) el.innerHTML = painelScanner(); };
+async function acaoScan(fn, msg) {
+  scan.ocupado = true; scan.msg = msg; scan.erro = false; redesenhaScan();
+  try { await fn(); } catch (e) { scan.msg = e.message || String(e); scan.erro = true; }
+  scan.ocupado = false; redesenhaScan();
+}
+async function laçoVivo() {
+  while (scan.vivo && OBD.conectado() && $('#scan')) {
+    for (const p of VIVO) { if (!scan.vivo) return; try { const v = await OBD.pid(p); scan.vals[p] = v == null ? '—' : v.toLocaleString('pt-BR'); } catch (e) { scan.vals[p] = '—'; } const el = $('#pid-' + p); if (el) el.textContent = scan.vals[p]; }
+    try { const v = await OBD.tensao(); scan.vals.v = v == null ? '—' : v.toLocaleString('pt-BR'); const el = $('#pid-v'); if (el) el.textContent = scan.vals.v; } catch (e) {}
+    await new Promise(r => setTimeout(r, 400));
+  }
+  scan.vivo = false;
+}
+
 function telaOBD(cod) {
   cod = (cod || '').toUpperCase();
   let res = '';
@@ -185,7 +223,7 @@ function telaOBD(cod) {
       else res += `<p>${d.extra ? esc(d.extra) + ' ' : ''}Este código ainda não está comentado aqui. ${d.d === '1' ? 'Por ser específico do fabricante, consulte a informação técnica da marca.' : 'Use a decodificação acima para saber o sistema e confira a descrição no scanner ou na informação técnica.'}</p>`;
     }
   }
-  return `<section class="band"><div class="in"><h1>Códigos OBD-II</h1>
+  return `<section class="band faixa"><div class="in"><div id="scan">${painelScanner()}</div></div></section><section class="band"><div class="in"><h1>Códigos OBD-II</h1>
   <form class="busca" id="fobd"><input type="text" id="qobd" value="${esc(cod)}" placeholder="Ex.: P0300" aria-label="Código de falha" autocapitalize="characters" maxlength="5"><button class="btn">Consultar</button></form>
   ${res || '<p>Digite o código lido no scanner. Qualquer código é decodificado pelo padrão; os mais comuns têm causas e testes.</p>'}
   <h2 style="margin-top:28px">Códigos comentados</h2><div class="chips">${B.obd.map(o => `<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="#obd-${o[0]}" title="${esc(o[1])}">${o[0]}</a>`).join('')}</div>
@@ -506,6 +544,7 @@ function rota() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
   let html, ativo = '';
   const eh3d = h === 'carro3d' || h.startsWith('c-');
+  if (!(h === 'obd' || h.startsWith('obd-'))) scan.vivo = false;
   if (!eh3d && window.Carro3D && Carro3D.ativo()) Carro3D.parar();
   if (h === 'inicio') html = telaInicio();
   else if (eh3d) { html = tela3D(); ativo = 'carro3d'; }
@@ -538,6 +577,16 @@ const rotaFica = () => { const y = window.scrollY; rota(); window.scrollTo(0, y)
 // ---------- eventos (delegados) ----------
 app.addEventListener('click', e => {
   const luz = e.target.closest('.luz'); if (luz) { location.hash = luz.dataset.href; return; }
+  const ob = e.target.closest('[data-obd]');
+  if (ob) { const tipo = ob.dataset.obd; scan.msg = ''; acaoScan(async () => { scan.nome = await OBD.conectar(tipo); scan.res = null; scan.vals = {}; scan.tensao = await OBD.tensao().catch(() => null); scan.msg = 'Pronto. Toque em Ler códigos.'; }, 'Conectando ao adaptador…'); return; }
+  if (e.target.id === 'obd-ler') { acaoScan(async () => { scan.vivo = false; scan.res = await OBD.codigos(); scan.msg = ''; }, 'Lendo códigos…'); return; }
+  if (e.target.id === 'obd-vivo') { scan.vivo = !scan.vivo; redesenhaScan(); if (scan.vivo) laçoVivo(); return; }
+  if (e.target.id === 'obd-sair') { scan.vivo = false; OBD.desconectar(); Object.assign(scan, { nome: '', res: null, msg: '', vals: {} }); redesenhaScan(); return; }
+  if (e.target.id === 'obd-apagar') {
+    abrir('Apagar códigos de falha?', '<p>Isso apaga os códigos e os dados congelados (freeze frame) da ECU e reinicia os monitores de emissões. Anote os códigos antes. Se a causa não foi resolvida, a luz volta a acender.</p><p class="peca">Faça com a ignição ligada e o motor desligado.</p>', 'Apagar', () => {
+      setTimeout(() => acaoScan(async () => { scan.vivo = false; const ok = await OBD.apagar(); scan.res = await OBD.codigos(); scan.msg = ok ? 'Códigos apagados.' : 'A ECU não confirmou. Tente com o motor desligado e a ignição ligada.'; }, 'Apagando…'), 0);
+    }); return;
+  }
   const pc = e.target.closest('[data-c]'); if (pc) { escolhe3D(pc.dataset.c); return; }
   if (e.target.closest('[data-limpar3d]')) { escolhe3D(null); Carro3D.vista('tres'); return; }
   const fx = e.target.closest('[data-fluxo]'); if (fx && window.Carro3D && Carro3D.ativo()) { Carro3D.fluxo(fx.dataset.fluxo); document.querySelectorAll('[data-fluxo]').forEach(b => b.setAttribute('aria-pressed', b === fx)); return; }
